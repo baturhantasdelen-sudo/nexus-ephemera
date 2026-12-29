@@ -46,6 +46,10 @@ struct EnterpriseFile {
     github_policy: Option<std::path::PathBuf>,
     #[serde(default)]
     github_token_file: Option<std::path::PathBuf>,
+    #[serde(default)]
+    webhook_policy: Option<std::path::PathBuf>,
+    #[serde(default)]
+    webhook_token_file: Option<std::path::PathBuf>,
 }
 
 impl Drop for EnterpriseFile {
@@ -58,6 +62,7 @@ enum DaemonTransport {
     Local(LocalAcceptTransport),
     Http(HttpPayloadTransport),
     Github(nexus_ephemera::adapters::github_production::GithubTransport),
+    WebhookSandbox(nexus_ephemera::adapters::webhook_sandbox::WebhookSandboxTransport),
 }
 impl SecureTransport for DaemonTransport {
     fn dispatch(&mut self, call: &AuthorizedCall<'_>) -> Result<TransportReply, BrokerError> {
@@ -65,6 +70,7 @@ impl SecureTransport for DaemonTransport {
             Self::Local(inner) => inner.dispatch(call),
             Self::Http(inner) => inner.dispatch(call),
             Self::Github(inner) => inner.dispatch(call),
+            Self::WebhookSandbox(inner) => inner.dispatch(call),
         }
     }
     fn dispatch_payload(
@@ -78,6 +84,7 @@ impl SecureTransport for DaemonTransport {
             )),
             Self::Http(inner) => inner.dispatch_payload(call, payload),
             Self::Github(inner) => inner.dispatch_payload(call, payload),
+            Self::WebhookSandbox(inner) => inner.dispatch_payload(call, payload),
         }
     }
 }
@@ -200,8 +207,13 @@ fn run() -> Result<(), IpcError> {
         if let Some(ca) = &enterprise.provider_ca_der {
             http = http.with_ca_der(&nexus_ephemera_ipc_os::read_private_file(ca, 65536)?)?;
         }
-        let transport = match (&enterprise.github_policy, &enterprise.github_token_file) {
-            (Some(policy_path), Some(token_path)) => {
+        let transport = match (
+            &enterprise.github_policy,
+            &enterprise.github_token_file,
+            &enterprise.webhook_policy,
+            &enterprise.webhook_token_file,
+        ) {
+            (Some(policy_path), Some(token_path), None, None) => {
                 let policy = nexus_ephemera::adapters::github::GithubIssuePolicy::load(
                     &nexus_ephemera_ipc_os::read_private_file(policy_path, 65536)?,
                 )?;
@@ -215,10 +227,34 @@ fn run() -> Result<(), IpcError> {
                     )?,
                 )
             }
-            (None, None) => DaemonTransport::Http(http),
-            _ => {
+            (None, None, Some(policy_path), Some(token_path)) => {
+                let policy = nexus_ephemera::adapters::webhook_sandbox::WebhookSandboxPolicy::load(
+                    &nexus_ephemera_ipc_os::read_private_file(policy_path, 65536)?,
+                )?;
+                let mut token = Zeroizing::new(nexus_ephemera_ipc_os::read_private_file(
+                    token_path,
+                    nexus_ephemera::adapters::webhook_sandbox::WEBHOOK_TOKEN_MAX_BYTES,
+                )?);
+                DaemonTransport::WebhookSandbox(
+                    nexus_ephemera::adapters::webhook_sandbox::WebhookSandboxTransport::new(
+                        http, policy, &mut token,
+                    )?,
+                )
+            }
+            (None, None, None, None) => DaemonTransport::Http(http),
+            (Some(_), Some(_), Some(_), Some(_)) => {
+                return Err(IpcError::Protocol(
+                    "configure only one native provider adapter per daemon",
+                ));
+            }
+            (Some(_), None, _, _) | (None, Some(_), _, _) => {
                 return Err(IpcError::Protocol(
                     "both GitHub policy and token file are required",
+                ));
+            }
+            (_, _, Some(_), None) | (_, _, None, Some(_)) => {
+                return Err(IpcError::Protocol(
+                    "both webhook policy and token file are required",
                 ));
             }
         };

@@ -1,0 +1,69 @@
+# Local hardened Docker Compose reference for Nexus Ephemera sandbox topology.
+# NOT a production certification. Use synthetic/sandbox credentials only.
+#
+# Isolation boundaries:
+# - agent joins ONLY `agent_ipc_only` (internal: true, no external egress).
+# - nexus-daemon joins `agent_ipc_only` and `broker_egress` (Redis/provider).
+# - Private PID namespace (`pid: "container:nexus-daemon"`) keeps SO_PEERCRED
+#   UID/PID checks satisfied without exposing host PIDs.
+# - Agent mounts ONLY the shared private IPC socket volume.
+name: nexus-ephemera-sandbox
+
+services:
+  nexus-daemon:
+    image: ghcr.io/baturhantasdelen-sudo/nexus-daemon:0.3.0-rc.2
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ulimits:
+      memlock:
+        soft: 67108864
+        hard: 67108864
+      core: 0
+    command:
+      - --package
+      - /var/lib/nexus/package
+      - --enterprise-config
+      - /var/lib/nexus/config/enterprise.json
+      - --listen
+      - /run/nexus-ipc/nexus-ephemera.sock
+    volumes:
+      - nexus_ipc:/run/nexus-ipc
+      - ./sample-config:/var/lib/nexus/config:ro
+      - ./sample-secrets:/var/lib/nexus/secrets:ro
+      - ./sample-package:/var/lib/nexus/package:ro
+      - nexus_audit:/var/lib/nexus/audit
+    networks:
+      - agent_ipc_only
+      - broker_egress
+
+  agent:
+    image: example.invalid/nexus-pilot-agent:sandbox
+    user: "10001:10001"
+    pid: "service:nexus-daemon"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - nexus-daemon
+    environment:
+      NEXUS_IPC_PATH: /run/nexus-ipc/nexus-ephemera.sock
+    volumes:
+      - nexus_ipc:/run/nexus-ipc
+    networks:
+      - agent_ipc_only
+
+volumes:
+  nexus_ipc:
+  nexus_audit:
+
+networks:
+  agent_ipc_only:
+    internal: true
+  broker_egress:
+    driver: bridge

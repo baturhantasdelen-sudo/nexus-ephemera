@@ -5,6 +5,7 @@
 
 pub mod apoptosis;
 pub mod audit;
+pub mod audit_anchor;
 pub use apoptosis::WipeStatus;
 pub mod adapters;
 pub mod broker;

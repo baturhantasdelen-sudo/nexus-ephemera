@@ -1,0 +1,123 @@
+# Reference Kubernetes pod for Nexus Ephemera broker/agent isolation.
+# IMPORTANT: Not customer-certified as-is. Validate AppArmor/SELinux, kernel
+# hidepid, egress CIDRs, and live ptrace-denial drills in the target cluster.
+#
+# Key design invariant:
+# - shareProcessNamespace: true creates ONE PRIVATE PID namespace for this pod
+#   (hostPID: false) so Linux SO_PEERCRED observes a matching non-zero PID/UID
+#   between agent and nexus-daemon without exposing host processes.
+# - The agent container mounts ONLY /run/nexus-ipc. Broker secret, config,
+#   package, and audit volumes are mounted exclusively in nexus-daemon.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nexus-ephemera-sandbox
+  namespace: nexus-sandbox
+  labels:
+    app.kubernetes.io/name: nexus-ephemera
+    app.kubernetes.io/component: sandbox-reference
+    app.kubernetes.io/version: "0.3.0-rc.2"
+spec:
+  automountServiceAccountToken: false
+  shareProcessNamespace: true
+  hostPID: false
+  hostNetwork: false
+  hostIPC: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: nexus-daemon
+      image: ghcr.io/baturhantasdelen-sudo/nexus-daemon:0.3.0-rc.2
+      imagePullPolicy: IfNotPresent
+      args:
+        - --package
+        - /var/lib/nexus/package
+        - --enterprise-config
+        - /var/lib/nexus/config/enterprise.json
+        - --listen
+        - /run/nexus-ipc/nexus-ephemera.sock
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        capabilities:
+          drop:
+            - ALL
+          # Note: verify RLIMIT_MEMLOCK ceiling via node/runtime config.
+          # Do not grant SYS_PTRACE or privileged mode.
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "128Mi"
+        limits:
+          cpu: "1000m"
+          memory: "512Mi"
+      volumeMounts:
+        - name: ipc-socket
+          mountPath: /run/nexus-ipc
+        - name: broker-secrets
+          mountPath: /var/lib/nexus/secrets
+          readOnly: true
+        - name: broker-config
+          mountPath: /var/lib/nexus/config
+          readOnly: true
+        - name: broker-package
+          mountPath: /var/lib/nexus/package
+          readOnly: true
+        - name: broker-audit
+          mountPath: /var/lib/nexus/audit
+    - name: agent
+      image: example.invalid/nexus-pilot-agent:sandbox
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: NEXUS_IPC_PATH
+          value: /run/nexus-ipc/nexus-ephemera.sock
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "128Mi"
+        limits:
+          cpu: "1000m"
+          memory: "512Mi"
+      volumeMounts:
+        - name: ipc-socket
+          mountPath: /run/nexus-ipc
+  volumes:
+    - name: ipc-socket
+      emptyDir:
+        medium: Memory
+        sizeLimit: 1Mi
+    - name: broker-secrets
+      secret:
+        secretName: nexus-broker-secrets
+        defaultMode: 0400
+    - name: broker-config
+      configMap:
+        name: nexus-broker-config
+        defaultMode: 0440
+    - name: broker-package
+      projected:
+        defaultMode: 0400
+        sources:
+          - secret:
+              name: nexus-broker-package
+    - name: broker-audit
+      emptyDir:
+        sizeLimit: 64Mi

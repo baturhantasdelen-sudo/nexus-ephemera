@@ -137,7 +137,7 @@ pub(crate) struct BoundPayload {
 
 pub(crate) enum Parameter {
     Text(Zeroizing<String>),
-    Integer,
+    Integer(i64),
 }
 impl<'de> Deserialize<'de> for Parameter {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -161,13 +161,14 @@ impl<'de> Deserialize<'de> for Parameter {
                 if value.unsigned_abs() > 1_000_000_000_000 {
                     return Err(E::custom("invalid parameter"));
                 }
-                Ok(Parameter::Integer)
+                Ok(Parameter::Integer(value))
             }
             fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<Parameter, E> {
                 if value > 1_000_000_000_000 {
                     return Err(E::custom("invalid parameter"));
                 }
-                Ok(Parameter::Integer)
+                let value = i64::try_from(value).map_err(|_| E::custom("invalid parameter"))?;
+                Ok(Parameter::Integer(value))
             }
         }
         deserializer.deserialize_any(ParameterVisitor)

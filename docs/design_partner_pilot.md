@@ -78,5 +78,45 @@ infrastructure cost. Do not infer ROI from test counts or modelled incidents.
 
 Progression: scope/security agreement → clean install → controlled sandbox calls
 → failure/load drills → operator-led recovery → customer review → limited rollout.
-Budget 4–6 weeks as a planning estimate, not a delivery guarantee. Production
-promotion requires customer sign-off and completion of every acceptance gate.
+Production promotion requires customer sign-off and completion of every acceptance gate.
+
+## Two-week design partner pilot structure
+
+Scope: **1 tenant, 1 agent, 1 private sandbox repository** (GitHub issue creation
+only, or optional second sandbox payout webhook policy at
+[pilot_payment_sandbox.json](../policies/pilot_payment_sandbox.json)). No
+production customer funds or destructive writes.
+
+| Window | Milestone | Required evidence |
+| --- | --- | --- |
+| Days 1–2 | Scope, threat-boundary review, owner naming (owner, operator, security reviewer, rollback authority), sandbox credentials & least-privilege policy | Signed scope note; reviewed [external_audit_scope.md](external_audit_scope.md) and [sandbox-reference-architecture.md](sandbox-reference-architecture.md) |
+| Days 3–4 | Clean install from verified digest/provenance, private package `--init-package`/`--seal`/`--check`, dedicated Redis (`AOF always`, `noeviction`) provisioned once, remote anchor wired per [audit_anchoring_runbook.md](audit_anchoring_runbook.md) | `bootstrap` & `--check` logs, `source-sha256.json`, initial `records=0` remote anchor receipt |
+| Days 5–7 | Controlled sandbox execution via `TenantClient.execute_payload` plus negative route/method/payload/token/tenant tests | Zero provider calls on denied inputs; positive receipts with valid `seal_report` |
+| Days 8–10 | Failure & load drills: concurrent same-key race, lost ACK, daemon crash/restart, Redis AOF restart (`seed → restart → verify`), audit sink outage, credential revocation | Sanitized drill logs + latency/throughput compared against [benchmarks-rc2.md](../outputs/antigravity/benchmarks-rc2.md) |
+| Days 11–12 | Operator-led reconciliation of `Inconclusive`/`Pending` records, safe audit stream rollover, upgrade & rollback without changing Redis claim namespace | Read-only `nexus-operator inspect` outputs, rollover anchor link, MTTR measurement |
+| Days 13–14 | Customer security review, evidence bundle hash check (`scripts/pilot_gate.py`), go/no-go decision | Completed private `acceptance.json` with exit `0` and named reviewer sign-off |
+
+## Measurable success criteria
+
+| Metric | Target threshold (pilot exit) | Measurement source |
+| --- | --- | --- |
+| Policy / negative-case denial accuracy | `100%` denied; `0` unintended provider dispatches | Negative test drill log + provider counter |
+| Duplicate dispatch under timeout / crash / Redis restart | `0` observed duplicate POSTs for same idempotency key | `enterprise_live` + `seed → restart → verify` + provider logs |
+| `Inconclusive` re-dispatch safety | `0` automatic retries of `Pending`/`Inconclusive` keys | Operator reconciliation log |
+| Overhead vs unbrokered baseline | Agreed pre-pilot p50/p95/p99 budget (baseline reference in [benchmarks-rc2.md](../outputs/antigravity/benchmarks-rc2.md)) | Target-host load drill |
+| Audit chain & remote anchor integrity | `100%` checkpoints match independent remote anchor; tamper drill rejected | `verify_export` + WORM `AuditAnchorReceipt` |
+| Secret isolation | `0` provider tokens in agent env, IPC frames, logs, or evidence bundle; `ptrace`/secret-mount denial verified | Agent container inspection + sanitized evidence review |
+| Operator reconciliation & rollback MTTR | Completed within pre-agreed pilot SLA window without wiping claim namespace | Drill timestamps |
+
+## Post-pilot commercialization path (GitHub Marketplace)
+
+**GitHub Marketplace publication is explicitly a post-pilot stage**, not part of
+`0.3.0-rc.2`. Before listing on GitHub Marketplace, all of the following gates
+must be closed on a single release commit SHA:
+
+1. Successful completion and customer sign-off of the 2-week design partner pilot
+   (`scripts/pilot_gate.py` exit `0` on private evidence bundle).
+2. Independent external security review closure based on [external_audit_scope.md](external_audit_scope.md).
+3. Green same-SHA three-platform CI (`ubuntu-latest`, `macos-latest`, `windows-latest`)
+   and real Redis job, plus signed provenance and platform code signing/notarization as required.
+4. Production remote WORM/transparency-log anchor deployment and verified failover/backup runbook.
