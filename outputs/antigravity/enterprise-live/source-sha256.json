@@ -11,6 +11,11 @@
     },
     {
         "Algorithm":  "SHA256",
+        "Hash":  "0703323999D4853FEDB7CD6F6CEC910F04ECE0F59FB219B097CA9D1CF3CEC4A0",
+        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\audit_anchor.rs"
+    },
+    {
+        "Algorithm":  "SHA256",
         "Hash":  "555B5372DD6C20142A7E0025E427E730714B8F1E0DC357EF20E53F789CC1935B",
         "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\broker.rs"
     },
@@ -26,7 +31,7 @@
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "CA340DBB467E5D43E62852FADF5A8EAEB6443CE0DF3DA2B8E66A6C56401F28A8",
+        "Hash":  "4EECCD4787350F62B75BAAA2FFD82C2B06936351EDDABFC8C126F1FA0222AED9",
         "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\daemon_main.rs"
     },
     {
@@ -36,7 +41,7 @@
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "5C3DC84F4D06DCCA90BC11A9F1293664B4E653BFE650BA09793F01B30B2D6091",
+        "Hash":  "B1B2C8AB69B9F756BCB1E2BD83E825D5EA9CD75ABAA13197E1E615B2D5680184",
         "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\enterprise_runtime.rs"
     },
     {
@@ -66,7 +71,7 @@
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "6EC3D2394AB4195460A84A713A0B1CD9260BD2C1A8ACDCED9CA451148D7538E1",
+        "Hash":  "16D8D0A2A4E8E82B46F21E788D691C3EF39AB735692161D3BC2242049A55FF58",
         "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\lib.rs"
     },
     {
@@ -116,8 +121,13 @@
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "1BD8BF43C353A93AC54BDADD8E643BB969A9B5495B2B9755F0C597AD16D36C71",
+        "Hash":  "FB091C0233FCF79125C6F8BF8ED9C2DFE6219258B1853E9B34A92933752C6E81",
         "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\adapters\\mod.rs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "D0FE213505DD0745A93568EC66D47C881579CC812FDFDED8A46D5ABAFC5C16EE",
+        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\adapters\\webhook_sandbox.rs"
     },
     {
         "Algorithm":  "SHA256",
@@ -311,7 +321,12 @@
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "23D1ABD506147FE671ECBF2C9A8BA120F8F5554FD15098CDEACE474002B38481",
+        "Hash":  "6F2C8CD0BD32F9780B560B6350016C0B0381EF0116F8785EF36F2CB0AA035E3B",
+        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\adapters\\webhook_sandbox.py"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "A423A4DD1D7B03C1D52684F559B0111ADA11362AC18B7EB679BE1EB1D0128AFA",
         "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\adapters\\__init__.py"
     },
     {
