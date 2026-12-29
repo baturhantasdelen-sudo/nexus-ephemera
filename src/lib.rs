@@ -1,6 +1,7 @@
 //! Nexus Ephemera — otonom, çevrimdışı keşif ve şifreli mesh kütüphanesi.
 
 #![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 
 pub mod apoptosis;
 pub mod audit;

@@ -1,6 +1,7 @@
 //! Broker daemon. The key is read from stdin and never from argv.
 
 #![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 
 use std::io::Write;
 use std::process::ExitCode;

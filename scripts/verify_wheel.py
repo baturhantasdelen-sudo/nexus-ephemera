@@ -29,7 +29,7 @@ def main() -> None:
         if len(versions) != 1 or Version(versions[0]) != source_version:
             raise ValueError("wheel/source version mismatch")
         # PEP 440-equivalent versions need not have identical spelling: Hatch
-        # retains 0.3.0-rc.1 in METADATA while filenames normalize to 0.3.0rc1.
+        # retains 0.3.0-rc.2 in METADATA while filenames normalize to 0.3.0rc2.
         expected_version = versions[0]
     with tempfile.TemporaryDirectory(prefix="nexus-wheel-") as tmp:
         root = Path(tmp)

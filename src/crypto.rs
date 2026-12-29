@@ -321,7 +321,8 @@ pub fn verify_request_header(
 use orion::hazardous::mac::hmac::sha256::{HmacSha256, SecretKey as HmacKey, Tag as HmacTag};
 
 fn keyed_mac(key: &[u8]) -> HmacSha256 {
-    let guarded = HmacKey::try_from(key).expect("HMAC-SHA256 accepts this bounded key");
+    let guarded =
+        HmacKey::try_from(key).expect("invariant: internal HMAC key is non-empty (22 or 32 bytes)");
     HmacSha256::new(&guarded)
 }
 
@@ -335,9 +336,10 @@ fn request_mac(
     let signing_key = derive_signing_key(secret);
     let mut mac = keyed_mac(signing_key.unprotected_as_ref());
     drop(signing_key);
-    mac.update(b"v1").expect("fresh MAC");
+    mac.update(b"v1")
+        .expect("invariant: fresh HMAC-SHA256 state accepts domain tag");
     mac.update(&timestamp_unix_ms.to_le_bytes())
-        .expect("bounded MAC");
+        .expect("invariant: fresh HMAC-SHA256 state accepts bounded timestamp");
     // Stream metadata rather than reallocating a canonical heap buffer.
     for field in [
         idempotency_key.as_bytes(),
@@ -345,23 +347,33 @@ fn request_mac(
         endpoint.as_bytes(),
     ] {
         mac.update(&(field.len() as u64).to_le_bytes())
-            .expect("bounded MAC");
-        mac.update(field).expect("bounded MAC");
+            .expect("invariant: fresh HMAC-SHA256 state accepts field length");
+        mac.update(field)
+            .expect("invariant: fresh HMAC-SHA256 state accepts bounded field");
     }
-    mac.finalize().expect("MAC finalized exactly once")
+    mac.finalize()
+        .expect("invariant: HMAC-SHA256 finalized exactly once")
 }
 
 fn derive_signing_key(secret: &[u8]) -> HmacTag {
     let mut extract = keyed_mac(b"nexus-ephemera-hmac-v1");
-    extract.update(secret).expect("bounded input");
-    let prk = extract.finalize().expect("extract finalized once");
+    extract
+        .update(secret)
+        .expect("invariant: fresh HMAC-SHA256 state accepts bounded secret");
+    let prk = extract
+        .finalize()
+        .expect("invariant: HMAC-SHA256 extract finalized exactly once");
     let mut expand = keyed_mac(prk.unprotected_as_ref());
     drop(prk);
     expand
         .update(b"nexus-ephemera-request-signature-v1")
-        .expect("fixed info");
-    expand.update(&[0x01]).expect("one expansion block");
-    expand.finalize().expect("expand finalized once")
+        .expect("invariant: fresh HMAC-SHA256 state accepts fixed info");
+    expand
+        .update(&[0x01])
+        .expect("invariant: fresh HMAC-SHA256 state accepts one expansion block");
+    expand
+        .finalize()
+        .expect("invariant: HMAC-SHA256 expand finalized exactly once")
 }
 
 fn parse_signature_header(header: &str) -> Result<(u64, Zeroizing<Vec<u8>>), SignatureError> {

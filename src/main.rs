@@ -1,6 +1,7 @@
 //! Nexus Ephemera — ana giriş noktası ve Tokio orkestrasyonu.
 
 #![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 
 use std::process::ExitCode;
 use std::time::Duration;

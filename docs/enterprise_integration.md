@@ -1,6 +1,6 @@
 # Enterprise integration
 
-This guide describes the original core API; the current remediation candidate is 0.3.0-rc.1. For production deployment the [enforced execution contract](production_execution.md) takes precedence. The guarantee is **verified wiping of managed memory and bounded retention (Sensitive-Memory Lifecycle Protection)**. It is not a claim of zero residue on hardware.
+This guide describes the original core API; the current remediation candidate is 0.3.0-rc.2. For production deployment the [enforced execution contract](production_execution.md) takes precedence. The guarantee is **verified wiping of managed memory and bounded retention (Sensitive-Memory Lifecycle Protection)**. It is not a claim of zero residue on hardware.
 
 ## Threat-model boundary
 

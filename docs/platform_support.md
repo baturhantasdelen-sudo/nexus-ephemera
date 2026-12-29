@@ -1,6 +1,6 @@
 # Platform support
 
-This matrix describes `nexus-ephemera` 0.3.0-rc.1 as implemented. "Supported" means the controls below are compiled in and exercised by CI. It is not a claim that those controls stop privileged `ptrace`, cold boot, DMA, or a physical DRAM read.
+This matrix describes `nexus-ephemera` 0.3.0-rc.2 as implemented. "Supported" means the controls below are compiled in and exercised by CI. It is not a claim that those controls stop privileged `ptrace`, cold boot, DMA, or a physical DRAM read.
 
 The library locks the full page span of a secret, not the raw payload length. The broker also charges a second locked span for the log-sanitizer copy. A short secret still consumes at least one page, and a broker admission consumes two.
 

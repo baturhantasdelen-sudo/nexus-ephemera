@@ -1,7 +1,7 @@
 # Productization acceptance ledger
 
 This ledger distinguishes implemented mechanisms from deployment acceptance. It
-does not certify a customer rollout. Source version remains 0.3.0-rc.1.
+does not certify a customer rollout. Source version remains 0.3.0-rc.2.
 
 ## Implemented in this change
 
