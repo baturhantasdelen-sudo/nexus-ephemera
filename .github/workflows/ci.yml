@@ -2,7 +2,7 @@ name: Nexus-Ephemera CI
 
 on:
   push:
-    branches: [ main, master, release/* ]
+    branches: [ main, master, 'release/*', 'chore/**' ]
   pull_request:
     branches: [ main, master ]
   workflow_call:

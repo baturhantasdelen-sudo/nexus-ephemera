@@ -1,4 +1,4 @@
-﻿# Phase 2 CI, Real Redis (seed -> restart -> verify), and Benchmarks Evidence
+# Phase 2 CI, Real Redis (seed -> restart -> verify), and Benchmarks Evidence
 commit_sha: d6c1ca5ff1a7951470e77913df983b2ed4ed5b7b
 commit_short: d6c1ca5
 branch: chore/audit-remediation-v0.3.0-rc.2
@@ -69,7 +69,7 @@ EXIT_CODE: 0 (PASS)
 29.6.1
 ba9f3be89f64f300c82d424b92d5c5520e7542e456dd7394f9b3594561ee5e84
 cargo.exe :     Finished `release` profile [optimized] target(s) in 0.28s
-At C:\Users\HP\Projects\nexus-ephemera-antigravity\scripts\verify_enterprise_redis.ps1:23 char:9
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
 +         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
 +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.28s:String) [], RemoteException
@@ -132,7 +132,7 @@ test enterprise_runtime::tests::redis_operator_inspection_cannot_release_or_cros
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 84 filtered out; finished in 0.40s
 
 cargo.exe :     Finished `release` profile [optimized] target(s) in 0.69s
-At C:\Users\HP\Projects\nexus-ephemera-antigravity\scripts\verify_enterprise_redis.ps1:23 char:9
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
 +         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
 +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.69s:String) [], RemoteException
@@ -148,7 +148,7 @@ test enterprise_two_daemons_forward_once_and_enforce_raw_ipc_policy ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
 
 cargo.exe :     Finished `release` profile [optimized] target(s) in 0.60s
-At C:\Users\HP\Projects\nexus-ephemera-antigravity\scripts\verify_enterprise_redis.ps1:23 char:9
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
 +         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
 +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.60s:String) [], RemoteException
@@ -163,7 +163,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; fin
 
 nexus-test-8f3dfa8c3d984648a6c368df5078ea24
 cargo.exe :     Finished `release` profile [optimized] target(s) in 0.45s
-At C:\Users\HP\Projects\nexus-ephemera-antigravity\scripts\verify_enterprise_redis.ps1:23 char:9
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
 +         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
 +         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.45s:String) [], RemoteException
@@ -182,7 +182,7 @@ EXIT_CODE: 0 (PASS)
 
 === cargo bench --locked --bench lifecycle_bench ===
 cargo :    Compiling proc-macro2 v1.0.107
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase2.ps1:61 char:5
+At <SCRATCH>\run_phase2.ps1:61 char:5
 +     cargo bench --locked --bench lifecycle_bench
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.107:String) [], RemoteException
@@ -312,7 +312,7 @@ At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\sc
    Compiling rand_chacha v0.3.1
    Compiling sha2 v0.11.1
    Compiling chacha20poly1305 v0.10.1
-   Compiling nexus-ephemera-memlock v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\memlock)
+   Compiling nexus-ephemera-memlock v0.3.0-rc.2 (<WORKSPACE>\crates\memlock)
    Compiling yasna v0.6.0
    Compiling zerovec v0.11.9
    Compiling zerotrie v0.2.5
@@ -334,12 +334,12 @@ At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\sc
    Compiling hyper v1.12.0
    Compiling tokio-rustls v0.26.6
    Compiling tower v0.5.3
-   Compiling nexus-ephemera-ipc-os v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\ipc_os)
+   Compiling nexus-ephemera-ipc-os v0.3.0-rc.2 (<WORKSPACE>\crates\ipc_os)
    Compiling tower-http v0.6.11
    Compiling hyper-util v0.1.21
    Compiling hyper-rustls v0.27.10
    Compiling reqwest v0.13.5
-   Compiling nexus-ephemera v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity)
+   Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
     Finished `bench` profile [optimized] target(s) in 2m 40s
      Running benches\lifecycle_bench.rs (target\release\deps\lifecycle_bench-0c9d0d4c7311199a.exe)
 samples=64
@@ -350,8 +350,8 @@ agent_execute_p95_us=23 agent_execute_p99_us=47
 EXIT_CODE: 0 (PASS)
 
 === cargo bench --locked --bench ipc_e2e_bench ===
-cargo :    Compiling nexus-ephemera v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity)
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase2.ps1:65 char:5
+cargo :    Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
+At <SCRATCH>\run_phase2.ps1:65 char:5
 +     cargo bench --locked --bench ipc_e2e_bench
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (   Compiling ne...ra-antigravity):String) [], RemoteException

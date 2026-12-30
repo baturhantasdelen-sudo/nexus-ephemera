@@ -217,6 +217,50 @@ impl RemoteAuditAnchor for HttpsWormAnchor {
     }
 }
 
+/// Construct a checkpoint sink with optional fail-closed remote WORM anchoring.
+///
+/// If none of `anchor_endpoint`, `anchor_token_file`, or `anchor_ca_der` are
+/// set, returns a local `FileCheckpointSink`. If any anchor setting is present,
+/// both `anchor_endpoint` and `anchor_token_file` are mandatory and every
+/// validation/TLS/credential error fails closed — there is never a silent
+/// fallback to the local sink.
+pub fn build_checkpoint_sink(
+    checkpoint_path: &std::path::Path,
+    anchor_endpoint: Option<&str>,
+    anchor_token_file: Option<&std::path::Path>,
+    anchor_ca_der: Option<&std::path::Path>,
+    timeout: std::time::Duration,
+) -> Result<Arc<dyn CheckpointSink>, IpcError> {
+    match (anchor_endpoint, anchor_token_file, anchor_ca_der) {
+        (None, None, None) => Ok(Arc::new(FileCheckpointSink::new(
+            checkpoint_path.to_path_buf(),
+        ))),
+        (Some(endpoint), Some(token_path), ca_opt) => {
+            let mut token = Zeroizing::new(nexus_ephemera_ipc_os::read_private_file(
+                token_path,
+                ANCHOR_TOKEN_MAX_BYTES,
+            )?);
+            let mut http = HttpPayloadTransport::new(timeout)?;
+            if let Some(ca_path) = ca_opt {
+                let der = nexus_ephemera_ipc_os::read_private_file(ca_path, 65536)?;
+                http = http.with_ca_der(&der)?;
+            }
+            // Eagerly validate TLS client configuration before accepting startup.
+            let _ = http
+                .client()
+                .map_err(|_| IpcError::Protocol("invalid audit anchor TLS configuration"))?;
+            let anchor = HttpsWormAnchor::new(http, endpoint, &mut token)?;
+            Ok(Arc::new(CompositeCheckpointSink::new(
+                FileCheckpointSink::new(checkpoint_path.to_path_buf()),
+                Arc::new(anchor),
+            )))
+        }
+        _ => Err(IpcError::Protocol(
+            "audit anchor requires both endpoint and token file",
+        )),
+    }
+}
+
 fn hex32(bytes: &[u8; 32]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut out = String::with_capacity(64);
@@ -390,6 +434,173 @@ mod tests {
             Err(IpcError::Protocol("remote audit anchor rejected request"))
         ));
         server.join().unwrap();
+
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn build_checkpoint_sink_fails_closed_on_partial_config_and_bad_tls() {
+        let _guard = crate::apoptosis::test_serial();
+        crate::apoptosis::reset_coordinator_for_tests();
+
+        let dir =
+            std::env::temp_dir().join(format!("nx-anchor-cfg-{}", uuid::Uuid::new_v4().simple()));
+        nexus_ephemera_ipc_os::create_private_directory(&dir).unwrap();
+        let ckpt = dir.join("stream.ckpt");
+        let token_path = dir.join("anchor.token");
+        let bad_ca_path = dir.join("bad-ca.der");
+        let good_ca_path = dir.join("good-ca.der");
+        {
+            use std::io::Write;
+            let mut f = nexus_ephemera_ipc_os::create_private_file(&token_path).unwrap();
+            f.write_all(b"worm-sandbox-token").unwrap();
+            f.sync_all().unwrap();
+            let mut f = nexus_ephemera_ipc_os::create_private_file(&bad_ca_path).unwrap();
+            f.write_all(b"not-a-valid-der-cert").unwrap();
+            f.sync_all().unwrap();
+        }
+        let timeout = Duration::from_secs(2);
+
+        // Partial configurations must fail closed.
+        assert!(matches!(
+            build_checkpoint_sink(&ckpt, Some("https://worm.example/a"), None, None, timeout),
+            Err(IpcError::Protocol(
+                "audit anchor requires both endpoint and token file"
+            ))
+        ));
+        assert!(matches!(
+            build_checkpoint_sink(&ckpt, None, Some(&token_path), None, timeout),
+            Err(IpcError::Protocol(
+                "audit anchor requires both endpoint and token file"
+            ))
+        ));
+        assert!(matches!(
+            build_checkpoint_sink(&ckpt, None, None, Some(&bad_ca_path), timeout),
+            Err(IpcError::Protocol(
+                "audit anchor requires both endpoint and token file"
+            ))
+        ));
+
+        // Corrupt CA DER must fail closed (no silent local fallback).
+        assert!(
+            build_checkpoint_sink(
+                &ckpt,
+                Some("https://worm.example/a"),
+                Some(&token_path),
+                Some(&bad_ca_path),
+                timeout,
+            )
+            .is_err()
+        );
+
+        // Untrusted self-signed TLS server without matching CA must fail closed.
+        let (url, _http_ignored, server) = start_tls_anchor("201", false);
+        let untrusted_sink =
+            build_checkpoint_sink(&ckpt, Some(&url), Some(&token_path), None, timeout).unwrap();
+        let ledger = AuditLedger::try_new().unwrap();
+        assert!(
+            untrusted_sink
+                .store(&ledger.checkpoint(), &ledger.export_json())
+                .is_err()
+        );
+        let _ = server.join();
+
+        // Matching CA DER succeeds over real loopback TLS 201.
+        let certificate = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+        {
+            use std::io::Write;
+            let mut f = nexus_ephemera_ipc_os::create_private_file(&good_ca_path).unwrap();
+            f.write_all(certificate.cert.der()).unwrap();
+            f.sync_all().unwrap();
+        }
+        let key = tokio_rustls::rustls::pki_types::PrivatePkcs8KeyDer::from(
+            certificate.signing_key.serialize_der(),
+        );
+        let tls = tokio_rustls::rustls::ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(vec![certificate.cert.der().clone()], key.into())
+            .unwrap();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        listener.set_nonblocking(true).unwrap();
+        let server = std::thread::spawn(move || {
+            tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+                .block_on(async move {
+                    let listener = tokio::net::TcpListener::from_std(listener).unwrap();
+                    let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(tls));
+                    let (socket, _) =
+                        tokio::time::timeout(Duration::from_secs(8), listener.accept())
+                            .await
+                            .unwrap()
+                            .unwrap();
+                    let mut stream = acceptor.accept(socket).await.unwrap();
+                    let mut req = Vec::new();
+                    let mut chunk = [0u8; 2048];
+                    loop {
+                        let n =
+                            tokio::time::timeout(Duration::from_secs(5), stream.read(&mut chunk))
+                                .await
+                                .unwrap()
+                                .unwrap();
+                        if n == 0 {
+                            break;
+                        }
+                        req.extend_from_slice(&chunk[..n]);
+                        if let Some(pos) = req.windows(4).position(|w| w == b"\r\n\r\n") {
+                            let headers = std::str::from_utf8(&req[..pos]).unwrap();
+                            let cl = headers
+                                .lines()
+                                .find_map(|l| {
+                                    let (k, v) = l.split_once(':')?;
+                                    k.eq_ignore_ascii_case("content-length")
+                                        .then(|| v.trim().parse::<usize>().ok())?
+                                })
+                                .unwrap_or(0);
+                            if req.len() >= pos + 4 + cl {
+                                break;
+                            }
+                        }
+                    }
+                    let pos = req.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+                    let body: serde_json::Value = serde_json::from_slice(&req[pos + 4..]).unwrap();
+                    let resp = serde_json::json!({
+                        "anchor_id": "worm-cfg-0001",
+                        "backend": "test-worm",
+                        "head_hex": body["head_hex"],
+                        "merkle_root_hex": body["merkle_root_hex"],
+                        "records": body["records"],
+                        "export_sha256_hex": body["export_sha256_hex"],
+                        "anchored_unix_ms": 1767000000001u64
+                    })
+                    .to_string();
+                    let header = format!(
+                        "HTTP/1.1 201 Created\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        resp.len()
+                    );
+                    stream.write_all(header.as_bytes()).await.unwrap();
+                    stream.write_all(resp.as_bytes()).await.unwrap();
+                    let _ = stream.flush().await;
+                });
+        });
+        let trusted_url = format!("https://localhost:{port}/anchors");
+        let trusted_ckpt = dir.join("trusted.ckpt");
+        let trusted_sink = build_checkpoint_sink(
+            &trusted_ckpt,
+            Some(&trusted_url),
+            Some(&token_path),
+            Some(&good_ca_path),
+            timeout,
+        )
+        .unwrap();
+        trusted_sink
+            .store(&ledger.checkpoint(), &ledger.export_json())
+            .unwrap();
+        server.join().unwrap();
+        assert!(trusted_ckpt.exists());
+        assert!(trusted_ckpt.with_extension("audit.json").exists());
 
         let _ = std::fs::remove_dir_all(dir);
     }

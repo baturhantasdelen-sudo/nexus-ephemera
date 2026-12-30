@@ -1,2 +1,21 @@
- outputs/antigravity/enterprise-live/commit.txt | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ .github/workflows/ci.yml                           |   2 +-
+ docs/sandbox-reference-architecture.md             |   9 +
+ outputs/antigravity/benchmarks-rc2.md              |  47 +++
+ outputs/antigravity/enterprise-live/commit.txt     |   2 +-
+ .../enterprise-live/enterprise-live.log            | Bin 1746 -> 783 bytes
+ .../antigravity/enterprise-live/redis-claims.log   | Bin 5594 -> 2752 bytes
+ .../antigravity/enterprise-live/restart-seed.log   | Bin 1468 -> 683 bytes
+ .../antigravity/enterprise-live/restart-verify.log | Bin 1472 -> 685 bytes
+ .../antigravity/enterprise-live/source-sha256.json | 147 ++++-----
+ .../antigravity/enterprise-live/working-tree.txt   |  12 +-
+ outputs/antigravity/phase-1-remediation.log        |  36 +--
+ outputs/antigravity/phase-2-ci-and-redis.log       |  22 +-
+ outputs/antigravity/phase-3-delivery.log           |  36 +--
+ pilot/acceptance.template.json                     |   5 +
+ scripts/pilot_gate.py                              |   2 +-
+ scripts/tests/test_pilot_gate.py                   |  13 +
+ src/audit_anchor.rs                                | 211 +++++++++++++
+ src/daemon_main.rs                                 |  70 +++-
+ src/enterprise_runtime.rs                          |   4 +
+ src/ipc.rs                                         | 351 +++++++++++++++++++--
+ 20 files changed, 812 insertions(+), 157 deletions(-)

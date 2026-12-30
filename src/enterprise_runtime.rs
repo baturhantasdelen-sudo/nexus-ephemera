@@ -954,6 +954,10 @@ impl HttpPayloadTransport {
     /// Operator-provisioned trust anchor; certificate/hostname verification is
     /// never disabled. Used for private provider PKI as well as test TLS.
     pub fn with_ca_der(mut self, der: &[u8]) -> Result<Self, IpcError> {
+        let mut store = rustls::RootCertStore::empty();
+        store
+            .add(rustls::pki_types::CertificateDer::from(der.to_vec()))
+            .map_err(|_| IpcError::Malformed)?;
         self.root = Some(reqwest::Certificate::from_der(der).map_err(|_| IpcError::Malformed)?);
         Ok(self)
     }

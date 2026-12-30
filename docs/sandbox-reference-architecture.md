@@ -68,3 +68,12 @@ flowchart LR
   - Real `NetworkPolicy` enforcement (confirming `agent` cannot reach Redis or external provider directly).
   - Notice on Kubernetes pod networking: a Kubernetes `Pod` shares one network namespace across containers, so `k8s-networkpolicy.yaml` restricts **pod-level** egress (blocking arbitrary internet targets) but does not by itself prevent `agent` from reaching the broker's Redis CIDR directly. Enforce Redis ACLs/mTLS/private broker-side credentials and validate whether microVM/node-level separation is required for your threat model.
   - AppArmor/SELinux enforcement and read-only secret rotation drill.
+
+## Kubernetes Pod Network Sharing & High-Security Isolation Prerequisite
+
+Application or library code inside `nexus-daemon` **cannot** close container-to-container network sharing within a Kubernetes `Pod` (both containers share one network namespace). For high-security or multi-tenant deployments, the following controls are mandatory before production promotion and are tracked by the explicit **`pod_network_microvm_isolation`** gate in [pilot_gate.py](../scripts/pilot_gate.py) and [acceptance.template.json](../pilot/acceptance.template.json):
+
+1. **Separate network tier:** Isolate broker egress (Redis TLS and allowlisted HTTPS providers) on a dedicated network/subnet or egress proxy tier unreachable directly from untrusted agent workloads (e.g., separate VM/node or sidecar proxy with strict mTLS identity).
+2. **Enforced CNI `NetworkPolicy`:** Verify in the live cluster (not YAML inspection alone) that default-deny ingress/egress blocks direct agent connections to Redis (`6379`) and non-allowlisted internet destinations.
+3. **Stronger kernel/hypervisor boundary:** Run untrusted agent code behind a sandboxing runtime (`gVisor`, `Firecracker`, `Kata Containers`, or dedicated microVM/VM) rather than relying solely on shared-kernel containers with matching UID `10001`.
+4. **Auditable gate closure:** Keep `pod_network_microvm_isolation` set to `pending` until live cluster verification artifacts are reviewed and SHA-256 anchored in the private evidence bundle; `pilot_gate.py` blocks approval (exit `1`) while it remains pending or failed.

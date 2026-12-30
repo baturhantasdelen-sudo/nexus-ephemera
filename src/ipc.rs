@@ -300,7 +300,8 @@ pub struct BrokerDaemon<T> {
     enterprise: Option<std::sync::Arc<crate::enterprise_runtime::EnterpriseAdmission>>,
     agent: SecureTransactionAgent,
     transport: Option<T>,
-    dispatch_inbox: Option<std::sync::mpsc::Receiver<(T, Result<TransportReply, BrokerError>)>>,
+    dispatch_inbox:
+        Option<tokio::sync::oneshot::Receiver<(T, Result<TransportReply, BrokerError>)>>,
     principal_hits: std::collections::HashMap<u32, std::collections::VecDeque<std::time::Instant>>,
     allowlist: Vec<String>,
     max_payload_bytes: usize,
@@ -632,13 +633,15 @@ impl<T: SecureTransport + Send + 'static> BrokerDaemon<T> {
     }
 
     fn reap_provider(&mut self) {
-        let Some(inbox) = self.dispatch_inbox.take() else {
+        let Some(mut inbox) = self.dispatch_inbox.take() else {
             return;
         };
         match inbox.try_recv() {
             Ok((transport, _)) => self.transport = Some(transport),
-            Err(std::sync::mpsc::TryRecvError::Empty) => self.dispatch_inbox = Some(inbox),
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => {}
+            Err(tokio::sync::oneshot::error::TryRecvError::Empty) => {
+                self.dispatch_inbox = Some(inbox);
+            }
+            Err(tokio::sync::oneshot::error::TryRecvError::Closed) => {}
         }
     }
 }
@@ -983,7 +986,7 @@ impl<T: SecureTransport + Send + 'static> BrokerDaemon<T> {
             idempotency_key: pending.command.idempotency_key.clone(),
             nexus_signature: pending.signature.clone(),
         };
-        let (tx, rx) = std::sync::mpsc::channel();
+        let (tx, mut rx) = tokio::sync::oneshot::channel();
         let spawned = std::thread::Builder::new()
             .name("nexus-provider".into())
             .spawn(move || {
@@ -1016,29 +1019,29 @@ impl<T: SecureTransport + Send + 'static> BrokerDaemon<T> {
             self.record_outcome(request, &outcome, started);
             return outcome;
         }
-        let deadline = std::time::Instant::now() + self.timeout;
-        loop {
-            match rx.try_recv() {
-                Ok((transport, reply)) => {
-                    self.transport = Some(transport);
-                    let outcome = client_outcome(self.agent.end_dispatch(pending, reply));
-                    self.record_outcome(request, &outcome, started);
-                    return outcome;
-                }
-                Err(std::sync::mpsc::TryRecvError::Empty)
-                    if std::time::Instant::now() < deadline =>
-                {
-                    tokio::time::sleep(Duration::from_millis(5)).await;
-                }
-                Err(_) => {
-                    self.dispatch_inbox = Some(rx);
-                    let outcome = client_outcome(
-                        self.agent
-                            .end_dispatch(pending, Err(BrokerError::Inconclusive)),
-                    );
-                    self.record_outcome(request, &outcome, started);
-                    return outcome;
-                }
+        match tokio::time::timeout(self.timeout, &mut rx).await {
+            Ok(Ok((transport, reply))) => {
+                self.transport = Some(transport);
+                let outcome = client_outcome(self.agent.end_dispatch(pending, reply));
+                self.record_outcome(request, &outcome, started);
+                outcome
+            }
+            Ok(Err(_)) => {
+                let outcome = client_outcome(
+                    self.agent
+                        .end_dispatch(pending, Err(BrokerError::Inconclusive)),
+                );
+                self.record_outcome(request, &outcome, started);
+                outcome
+            }
+            Err(_) => {
+                self.dispatch_inbox = Some(rx);
+                let outcome = client_outcome(
+                    self.agent
+                        .end_dispatch(pending, Err(BrokerError::Inconclusive)),
+                );
+                self.record_outcome(request, &outcome, started);
+                outcome
             }
         }
     }
@@ -2042,5 +2045,297 @@ mod nine_point_audit {
             eprintln!("audit_provider_dispatches_for_same_key={observed}");
             assert_eq!(observed, 1, "uncertain side effect was dispatched twice");
         });
+    }
+
+    struct TempListen {
+        listen: String,
+        #[cfg(unix)]
+        dir: std::path::PathBuf,
+    }
+
+    impl TempListen {
+        fn new(prefix: &str) -> Self {
+            let short = &uuid::Uuid::new_v4().simple().to_string()[..8];
+            #[cfg(windows)]
+            {
+                Self {
+                    listen: format!(r"\\.\pipe\nexus-{prefix}-{short}"),
+                }
+            }
+            #[cfg(unix)]
+            {
+                let dir = std::env::temp_dir().join(format!("nx-{prefix}-{short}"));
+                let _ = nexus_ephemera_ipc_os::create_private_directory(&dir);
+                let listen = dir.join("b.sock").to_string_lossy().into_owned();
+                Self { listen, dir }
+            }
+        }
+    }
+
+    impl Drop for TempListen {
+        fn drop(&mut self) {
+            #[cfg(unix)]
+            {
+                let _ = std::fs::remove_dir_all(&self.dir);
+            }
+        }
+    }
+
+    #[test]
+    fn oneshot_timeout_and_cancellation_race_leave_no_lock_or_permit_leak() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicBool, AtomicUsize, Ordering},
+        };
+        struct GateTransport {
+            calls: Arc<AtomicUsize>,
+            block_next: Arc<AtomicBool>,
+            entered: std::sync::mpsc::Sender<()>,
+            release: std::sync::mpsc::Receiver<()>,
+        }
+        impl SecureTransport for GateTransport {
+            fn dispatch(
+                &mut self,
+                _: &crate::broker::AuthorizedCall<'_>,
+            ) -> Result<TransportReply, BrokerError> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                if self.block_next.swap(false, Ordering::SeqCst) {
+                    let _ = self.entered.send(());
+                    let _ = self.release.recv_timeout(Duration::from_secs(5));
+                }
+                Ok(TransportReply { status: 204 })
+            }
+        }
+
+        let _serial = crate::apoptosis::test_serial();
+        crate::apoptosis::reset_coordinator_for_tests();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+
+        // Part A: Timeout race reclaims transport cleanly, same key stays Inconclusive,
+        // a new key succeeds, and daemon shutdown reports Complete.
+        rt.block_on(async {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let block_next = Arc::new(AtomicBool::new(true));
+            let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let endpoint = TempListen::new("otime");
+            let config = DaemonConfig {
+                listen: endpoint.listen.clone(),
+                allowlist: vec!["https://provider.example/charge".into()],
+                max_payload_bytes: 1024,
+                timeout: Duration::from_millis(25),
+                idempotency_ttl: Duration::from_secs(60),
+                single_use: false,
+            };
+            let mut secret = b"oneshot-timeout-fixture".to_vec();
+            let mut daemon = BrokerDaemon::bind(
+                config,
+                &mut secret,
+                GateTransport {
+                    calls: Arc::clone(&calls),
+                    block_next,
+                    entered: entered_tx,
+                    release: release_rx,
+                },
+            )
+            .await
+            .expect("bind");
+            let req_slow = WireRequest {
+                op: WireOp::Call,
+                authorization: None,
+                payload: None,
+                endpoint: "https://provider.example/charge".into(),
+                payload_hash: "hash-slow".into(),
+                idempotency_key: "oneshot-timeout-key".into(),
+            };
+            assert!(matches!(
+                daemon.dispatch_bounded(&req_slow).await,
+                Err(IpcError::Inconclusive)
+            ));
+            entered_rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("worker entered");
+            release_tx.send(()).expect("release worker");
+            tokio::time::sleep(Duration::from_millis(30)).await;
+            assert!(matches!(
+                daemon.dispatch_bounded(&req_slow).await,
+                Err(IpcError::Inconclusive)
+            ));
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+            let req_next = WireRequest {
+                op: WireOp::Call,
+                authorization: None,
+                payload: None,
+                endpoint: "https://provider.example/charge".into(),
+                payload_hash: "hash-next".into(),
+                idempotency_key: "oneshot-after-reap".into(),
+            };
+            let receipt = daemon
+                .dispatch_bounded(&req_next)
+                .await
+                .expect("reaped transport serves next key");
+            assert_eq!(receipt.transport_status, 204);
+            assert_eq!(calls.load(Ordering::SeqCst), 2);
+            assert_eq!(
+                daemon.shutdown().expect("clean shutdown"),
+                crate::broker::SealReport::Complete
+            );
+        });
+
+        // Part B: Mid-flight future cancellation releases no phantom permit and keeps
+        //apoptosis able to reach Complete cleanly after the worker finishes.
+        crate::apoptosis::reset_coordinator_for_tests();
+        rt.block_on(async {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let block_next = Arc::new(AtomicBool::new(true));
+            let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let endpoint = TempListen::new("ocanc");
+            let config = DaemonConfig {
+                listen: endpoint.listen.clone(),
+                allowlist: vec!["https://provider.example/charge".into()],
+                max_payload_bytes: 1024,
+                timeout: Duration::from_secs(5),
+                idempotency_ttl: Duration::from_secs(60),
+                single_use: false,
+            };
+            let mut secret = b"oneshot-cancel-fixture".to_vec();
+            let mut daemon = BrokerDaemon::bind(
+                config,
+                &mut secret,
+                GateTransport {
+                    calls: Arc::clone(&calls),
+                    block_next,
+                    entered: entered_tx,
+                    release: release_rx,
+                },
+            )
+            .await
+            .expect("bind");
+            let req = WireRequest {
+                op: WireOp::Call,
+                authorization: None,
+                payload: None,
+                endpoint: "https://provider.example/charge".into(),
+                payload_hash: "hash-cancel".into(),
+                idempotency_key: "oneshot-cancel-key".into(),
+            };
+            let cancelled =
+                tokio::time::timeout(Duration::from_millis(25), daemon.dispatch_bounded(&req))
+                    .await;
+            assert!(cancelled.is_err(), "outer cancellation should abort await");
+            entered_rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("worker entered");
+            release_tx.send(()).expect("release worker");
+            tokio::time::sleep(Duration::from_millis(30)).await;
+            // Transport was moved into the dropped oneshot future, so follow-up fails closed.
+            assert!(matches!(
+                daemon.dispatch_bounded(&req).await,
+                Err(IpcError::Inconclusive)
+            ));
+            assert_eq!(calls.load(Ordering::SeqCst), 1);
+            assert_eq!(
+                crate::apoptosis::trigger_apoptosis().expect("apoptosis completes"),
+                crate::apoptosis::WipeStatus::Complete
+            );
+        });
+    }
+
+    #[test]
+    fn worker_cap_32_overflow_returns_deterministic_rate_limited_503() {
+        let gate = std::sync::Arc::new(crate::enterprise::WorkerGate::new());
+        let mut permits = Vec::with_capacity(crate::enterprise::WORKER_CAP);
+        for _ in 0..crate::enterprise::WORKER_CAP {
+            permits.push(gate.try_acquire_owned().expect("permit within cap"));
+        }
+        assert_eq!(gate.occupied(), 32);
+        assert!(matches!(
+            gate.try_acquire_owned(),
+            Err(IpcError::RateLimited)
+        ));
+        let wire = wire_from_outcome(&Err(IpcError::RateLimited));
+        assert_eq!(wire.transport_status, crate::operations::SHED_STATUS);
+        assert_eq!(wire.transport_status, 503);
+        assert!(matches!(wire.into_result(), Err(IpcError::RateLimited)));
+        drop(permits);
+        assert_eq!(gate.occupied(), 0);
+        assert!(gate.try_acquire_owned().is_ok());
+    }
+
+    #[test]
+    fn provider_uncertainty_closes_inconclusive_without_redispatch() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+        struct UncertainTransport {
+            calls: Arc<AtomicUsize>,
+            panic_mode: bool,
+        }
+        impl SecureTransport for UncertainTransport {
+            fn dispatch(
+                &mut self,
+                _: &crate::broker::AuthorizedCall<'_>,
+            ) -> Result<TransportReply, BrokerError> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                if self.panic_mode {
+                    panic!("simulated transport panic");
+                }
+                Err(BrokerError::Inconclusive)
+            }
+        }
+        let _serial = crate::apoptosis::test_serial();
+        crate::apoptosis::reset_coordinator_for_tests();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        for panic_mode in [false, true] {
+            rt.block_on(async {
+                let calls = Arc::new(AtomicUsize::new(0));
+                let endpoint = TempListen::new(if panic_mode { "opanic" } else { "oinc" });
+                let config = DaemonConfig {
+                    listen: endpoint.listen.clone(),
+                    allowlist: vec!["https://provider.example/charge".into()],
+                    max_payload_bytes: 1024,
+                    timeout: Duration::from_secs(2),
+                    idempotency_ttl: Duration::from_secs(60),
+                    single_use: false,
+                };
+                let mut secret = b"oneshot-uncertain-fixture".to_vec();
+                let mut daemon = BrokerDaemon::bind(
+                    config,
+                    &mut secret,
+                    UncertainTransport {
+                        calls: Arc::clone(&calls),
+                        panic_mode,
+                    },
+                )
+                .await
+                .expect("bind");
+                let req = WireRequest {
+                    op: WireOp::Call,
+                    authorization: None,
+                    payload: None,
+                    endpoint: "https://provider.example/charge".into(),
+                    payload_hash: "hash-u".into(),
+                    idempotency_key: "oneshot-uncertain-key".into(),
+                };
+                assert!(matches!(
+                    daemon.dispatch_bounded(&req).await,
+                    Err(IpcError::Inconclusive)
+                ));
+                assert!(matches!(
+                    daemon.dispatch_bounded(&req).await,
+                    Err(IpcError::Inconclusive)
+                ));
+                assert_eq!(calls.load(Ordering::SeqCst), 1);
+                let _ = daemon.shutdown();
+            });
+        }
     }
 }

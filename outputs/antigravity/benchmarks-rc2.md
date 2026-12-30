@@ -102,3 +102,50 @@ Kilitli bellek tahsisi ve broker çekirdek yürütmesi mikro-saniye mertebesinde
    - `AuditLedger` + `CheckpointSink` üzerinde sıralı, bozulmayan monotonic commit serileştirmesi (mevcut `try_lock` -> `RateLimited` yerine bounded kuyruk veya per-worker stream).
    - `WorkerGate` (`32` slot) ile bağlantı kabul havuzunun ve `PRINCIPAL_ACCEPTS_PER_SEC` bütçesinin eşlenmesi.
    - Apoptosis / `SIGTERM` drain sırasında tüm uçuş halindeki worker permit'lerinin eksiksiz beklenmesinin regresyon testleriyle kanıtlanması.
+
+---
+
+## 5. Öncesi (`d6c1ca5`, 5 ms Polling) vs Sonrası (`tokio::sync::oneshot`)
+
+`src/ipc.rs` içindeki `provider_call` bekleme döngüsü `std::sync::mpsc::try_recv` + `tokio::time::sleep(5 ms)` yerine `tokio::sync::oneshot` bildirimine geçirildi ve aynı makinede `cargo bench --locked --bench ipc_e2e_bench` ile yeniden ölçüldü (`2026-12-30`).
+
+| Senaryo | Önce p50 | Sonra p50 | Önce p95 | Sonra p95 | Önce p99 | Sonra p99 | Önce req/s | Sonra req/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ipc_0ms_c1_n50` | 16.16 ms | **0.24 ms** (243 µs) | 18.54 ms | **0.82 ms** (815 µs) | 19.16 ms | **1.24 ms** (1,239 µs) | 61.24 | **3,035.10** |
+| `ipc_0ms_c1_burst100` | 16.45 ms | **0.20 ms** (197 µs) | 18.49 ms | **0.39 ms** (389 µs) | 20.76 ms | **0.55 ms** (549 µs) | 61.31 | **97.58*** |
+| `ipc_10ms_c1_n40` | 16.18 ms | **11.57 ms** | 18.69 ms | **12.74 ms** | 20.45 ms | **13.97 ms** | 60.17 | **85.48** |
+| `ipc_10ms_c40_n40` | 383.72 ms | **257.30 ms** | 697.82 ms | **517.04 ms** | 762.24 ms | **573.50 ms** | 52.46 | **69.70** |
+| `ipc_50ms_c1_n40` | 64.70 ms | **51.55 ms** | 68.70 ms | **52.79 ms** | 69.29 ms | **53.64 ms** | 15.82 | **19.35** |
+| `ipc_50ms_c40_n40` | 1,231.42 ms | **1,026.03 ms** | 2,369.05 ms | **1,952.42 ms** | 2,486.54 ms | **2,054.28 ms** | 16.08 | **19.47** |
+
+\* `ipc_0ms_c1_burst100` artık Windows timer kuantizasyonuna değil, tasarlanan `PRINCIPAL_ACCEPTS_PER_SEC = 64` sınırına takıldı: ilk 64 istek mikro-saniye gecikmeyle kabul edildi, kalan 36 istek `NexusClient` yeniden denemesiyle 1 saniyelik pencere açılınca tamamlandı (`max_us = 1,002,713 µs`, toplam `wall_ms = 1,024.81 ms`).
+
+### Ham `ipc_e2e_bench` çıktısı (`oneshot` sonrası)
+
+```text
+=== baseline_in_process ===
+baseline_0ms_n60: ok=60 rate_limited=0 err=0 min_us=0 p50_us=0 p95_us=0 p99_us=0 max_us=0 wall_ms=0.01 throughput_rps=9090909.09
+baseline_10ms_n40: ok=40 rate_limited=0 err=0 min_us=10132 p50_us=10344 p95_us=10586 p99_us=10764 max_us=10764 wall_ms=414.08 throughput_rps=96.60
+baseline_50ms_n20: ok=20 rate_limited=0 err=0 min_us=50137 p50_us=50407 p95_us=50698 p99_us=50814 max_us=50814 wall_ms=1008.78 throughput_rps=19.83
+=== ipc_e2e_serial_daemon ===
+ipc_0ms_c1_n50_dispatches50: ok=50 rate_limited=0 err=0 min_us=151 p50_us=243 p95_us=815 p99_us=1239 max_us=1239 wall_ms=16.47 throughput_rps=3035.10
+ipc_0ms_c1_burst100_dispatches100: ok=100 rate_limited=0 err=0 min_us=127 p50_us=197 p95_us=389 p99_us=549 max_us=1002713 wall_ms=1024.81 throughput_rps=97.58
+ipc_10ms_c1_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=10741 p50_us=11570 p95_us=12736 p99_us=13974 max_us=13974 wall_ms=467.94 throughput_rps=85.48
+ipc_10ms_c4_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=10563 p50_us=26889 p95_us=180281 p99_us=248856 max_us=248856 wall_ms=473.05 throughput_rps=84.56
+ipc_10ms_c8_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=11134 p50_us=44260 p95_us=294915 p99_us=348181 max_us=348181 wall_ms=507.94 throughput_rps=78.75
+ipc_10ms_c16_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=11279 p50_us=76681 p95_us=387351 p99_us=442766 max_us=442766 wall_ms=544.53 throughput_rps=73.46
+ipc_10ms_c32_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=11900 p50_us=228395 p95_us=574227 p99_us=640044 max_us=640044 wall_ms=640.88 throughput_rps=62.41
+ipc_10ms_c40_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=11273 p50_us=257303 p95_us=517038 p99_us=573496 max_us=573496 wall_ms=573.86 throughput_rps=69.70
+ipc_50ms_c1_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=50663 p50_us=51550 p95_us=52794 p99_us=53643 max_us=53643 wall_ms=2067.49 throughput_rps=19.35
+ipc_50ms_c4_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=52002 p50_us=102761 p95_us=612057 p99_us=1125289 max_us=1125289 wall_ms=2054.41 throughput_rps=19.47
+ipc_50ms_c8_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=51118 p50_us=256181 p95_us=1029338 p99_us=1386099 max_us=1386099 wall_ms=2051.05 throughput_rps=19.50
+ipc_50ms_c16_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=51506 p50_us=615934 p95_us=1488687 p99_us=1844719 max_us=1844719 wall_ms=2047.54 throughput_rps=19.54
+ipc_50ms_c32_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=51422 p50_us=921683 p95_us=1946746 p99_us=2049702 max_us=2049702 wall_ms=2050.04 throughput_rps=19.51
+ipc_50ms_c40_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=51289 p50_us=1026030 p95_us=1952419 p99_us=2054275 max_us=2054275 wall_ms=2054.54 throughput_rps=19.47
+=== worker_gate_saturation ===
+worker_cap=32
+worker_gate_acquire_32: ok=32 rate_limited=0 err=0 min_us=0 p50_us=0 p95_us=0 p99_us=0 max_us=0 wall_ms=0.00 throughput_rps=6808510.64
+worker_gate_shed_overflow_1000: ok=1000 rate_limited=0 err=0 min_us=0 p50_us=0 p95_us=0 p99_us=0 max_us=0 wall_ms=0.13 throughput_rps=7782101.17
+```
+
+**Güncellenen mimari sonuç:** `oneshot` geçişi tekil IPC gecikmesini `16.16 ms → 0.24 ms` (~66×) ve `50 ms` sağlayıcıdaki ek yükü `14.3 ms → 1.1 ms` seviyesine indirdi; `0 ms` mock tavanı `61 → 3,035 req/s` oldu. Seri `serve_one()` nedeniyle `C=40` kuyruk gecikmesi (`50 ms` mock'ta p99 `2.05 s`) devam etmektedir; tek tenant pilotunda yatay replikasyon yeterlidir.

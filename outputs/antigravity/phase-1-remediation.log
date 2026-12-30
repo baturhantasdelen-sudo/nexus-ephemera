@@ -1,4 +1,4 @@
-﻿# Phase 1 Remediation Gate Evidence
+# Phase 1 Remediation Gate Evidence
 commit_sha: 1fd94718c5e234906898504786ce51aaf5470921
 commit_short: 1fd9471
 branch: chore/audit-remediation-v0.3.0-rc.2
@@ -40,14 +40,14 @@ EXIT_CODE: 0 (PASS)
 
 === CARGO_INCREMENTAL=0 cargo clippy --workspace --all-targets --all-features -- -D warnings ===
 cargo :     Checking tokio-rustls v0.26.6
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase1_gate.ps1:92 char:5
+At <SCRATCH>\run_phase1_gate.ps1:92 char:5
 +     cargo clippy --workspace --all-targets --all-features -- -D warni ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (    Checking tokio-rustls v0.26.6:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-    Checking nexus-ephemera-memlock v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\memlock)
-    Checking nexus-ephemera-ipc-os v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\ipc_os)
+    Checking nexus-ephemera-memlock v0.3.0-rc.2 (<WORKSPACE>\crates\memlock)
+    Checking nexus-ephemera-ipc-os v0.3.0-rc.2 (<WORKSPACE>\crates\ipc_os)
     Checking deranged v0.5.9
     Checking time-core v0.1.9
     Checking powerfmt v0.2.1
@@ -56,7 +56,7 @@ At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\sc
     Checking hyper-rustls v0.27.10
     Checking reqwest v0.13.5
     Checking time v0.3.55
-    Checking nexus-ephemera v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity)
+    Checking nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
     Checking yasna v0.6.0
     Checking rcgen v0.14.10
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.91s
@@ -64,22 +64,22 @@ At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\sc
 EXIT_CODE: 0 (PASS)
 
 === cargo clippy --workspace --lib --bins --all-features -- -D clippy::unwrap_used ===
-cargo :     Checking nexus-ephemera-ipc-os v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\ipc_os)
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase1_gate.ps1:95 char:5
+cargo :     Checking nexus-ephemera-ipc-os v0.3.0-rc.2 (<WORKSPACE>\crates\ipc_os)
+At <SCRATCH>\run_phase1_gate.ps1:95 char:5
 +     cargo clippy --workspace --lib --bins --all-features -- -D clippy ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (    Checking ne...\crates\ipc_os):String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-    Checking nexus-ephemera-memlock v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\memlock)
-    Checking nexus-ephemera v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity)
+    Checking nexus-ephemera-memlock v0.3.0-rc.2 (<WORKSPACE>\crates\memlock)
+    Checking nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.07s
 
 EXIT_CODE: 0 (PASS)
 
 === RUSTFLAGS=-D warnings cargo test --workspace --release -- --test-threads=1 ===
 cargo :    Compiling proc-macro2 v1.0.107
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase1_gate.ps1:99 char:5
+At <SCRATCH>\run_phase1_gate.ps1:99 char:5
 +     cargo test --workspace --release -- --test-threads=1
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.107:String) [], RemoteException
@@ -197,7 +197,7 @@ At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\sc
    Compiling block-buffer v0.12.1
    Compiling cipher v0.4.4
    Compiling zerofrom v0.1.8
-   Compiling nexus-ephemera-memlock v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\memlock)
+   Compiling nexus-ephemera-memlock v0.3.0-rc.2 (<WORKSPACE>\crates\memlock)
    Compiling yoke v0.8.4
    Compiling schannel v0.1.30
    Compiling chacha20 v0.9.1
@@ -231,12 +231,12 @@ At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\sc
    Compiling hyper v1.12.0
    Compiling tower v0.5.3
    Compiling tokio-rustls v0.26.6
-   Compiling nexus-ephemera-ipc-os v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity\crates\ipc_os)
+   Compiling nexus-ephemera-ipc-os v0.3.0-rc.2 (<WORKSPACE>\crates\ipc_os)
    Compiling tower-http v0.6.11
    Compiling hyper-util v0.1.21
    Compiling hyper-rustls v0.27.10
    Compiling reqwest v0.13.5
-   Compiling nexus-ephemera v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity)
+   Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
     Finished `release` profile [optimized] target(s) in 5m 50s
      Running unittests src\lib.rs (target\release\deps\nexus_ephemera-59581193e00a5813.exe)
 
@@ -530,8 +530,8 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 EXIT_CODE: 0 (PASS)
 
 === RUSTFLAGS=-D warnings cargo test --workspace --release --all-features -- --test-threads=1 ===
-cargo :    Compiling nexus-ephemera v0.3.0-rc.2 (C:\Users\HP\Projects\nexus-ephemera-antigravity)
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase1_gate.ps1:103 char:5
+cargo :    Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
+At <SCRATCH>\run_phase1_gate.ps1:103 char:5
 +     cargo test --workspace --release --all-features -- --test-threads ...
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (   Compiling ne...ra-antigravity):String) [], RemoteException
@@ -855,9 +855,9 @@ EXIT_CODE: 0 (PASS)
 
 === pytest -v (clients/python) ===
 ============================= test session starts =============================
-platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\HP\AppData\Local\Python\pythoncore-3.14-64\python.exe
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- <PYTHON_HOME>\python.exe
 cachedir: .pytest_cache
-rootdir: C:\Users\HP\Projects\nexus-ephemera-antigravity\clients\python
+rootdir: <WORKSPACE>\clients\python
 configfile: pyproject.toml
 testpaths: tests
 plugins: platformdirs-4.16.0, anyio-4.14.2, locust-2.46.2
@@ -937,7 +937,7 @@ EXIT_CODE: 0 (PASS)
 === scripts/tests unittest ===
 py : test_tamper_traversal_and_wrong_architecture_leave_no_install (test_install_prebuilt.PrebuiltTests.test_tamper_tra
 versal_and_wrong_architecture_leave_no_install) ... ok
-At C:\Users\HP\.gemini\antigravity\brain\17dea3e8-9889-4ad3-926d-f9a2c6f0e9a3\scratch\run_phase1_gate.ps1:114 char:5
+At <SCRATCH>\run_phase1_gate.ps1:114 char:5
 +     py -3 -m unittest discover -s scripts/tests -v
 +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_tamper_tra...install) ... ok:String) [], RemoteException

@@ -2,341 +2,346 @@
     {
         "Algorithm":  "SHA256",
         "Hash":  "5BB49FC08998C0BE3AE60F9B3DF651ECD6D74BFABD857CBEF51366273234F996",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\apoptosis.rs"
+        "Path":  "<WORKSPACE>\\src\\apoptosis.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "F4EF7B68EBC0869D8ECCC0C211D20BF8487E1C5DF3D167E39CC9BA8F6830A5D1",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\audit.rs"
+        "Path":  "<WORKSPACE>\\src\\audit.rs"
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "0703323999D4853FEDB7CD6F6CEC910F04ECE0F59FB219B097CA9D1CF3CEC4A0",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\audit_anchor.rs"
+        "Hash":  "04FF681817BAA8707078EFE935CC570DC7CCD84F35FDD0515DEFF16E2A4C5733",
+        "Path":  "<WORKSPACE>\\src\\audit_anchor.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "555B5372DD6C20142A7E0025E427E730714B8F1E0DC357EF20E53F789CC1935B",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\broker.rs"
+        "Path":  "<WORKSPACE>\\src\\broker.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "F5E43FB84F4463AF3E340C6A649B902C1DAEA7D4662DFCED87D3AAC20A0937DC",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\context.rs"
+        "Path":  "<WORKSPACE>\\src\\context.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "038655BC1481FF92DE9B833E73AE82AA7BCD506DDAA70808A48810FD034CA34D",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\crypto.rs"
+        "Path":  "<WORKSPACE>\\src\\crypto.rs"
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "4EECCD4787350F62B75BAAA2FFD82C2B06936351EDDABFC8C126F1FA0222AED9",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\daemon_main.rs"
+        "Hash":  "79C6596CEBC1257286607C87D91536E764FBD5E7DE485F369E005565C8A9CB79",
+        "Path":  "<WORKSPACE>\\src\\daemon_main.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "4FE0146B4FAA24D67010E96B90E0C41A4A038E6334025D5A57A2627890A2ABAC",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\enterprise.rs"
+        "Path":  "<WORKSPACE>\\src\\enterprise.rs"
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "B1B2C8AB69B9F756BCB1E2BD83E825D5EA9CD75ABAA13197E1E615B2D5680184",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\enterprise_runtime.rs"
+        "Hash":  "251E914B917280272E95B6CF2634B63D4BD1C365E7782F9F3B24A08F7C044890",
+        "Path":  "<WORKSPACE>\\src\\enterprise_runtime.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "848B4F088498E9AC78A172F47C6D715FD13FA041F518F6F628E4C439058A4AE6",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\enterprise_runtime_tests.rs"
+        "Path":  "<WORKSPACE>\\src\\enterprise_runtime_tests.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "9099AFC753736DB335A8A862F0E9C52578E061AC9A3F2335610C43E95DF22447",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\exposure.rs"
+        "Path":  "<WORKSPACE>\\src\\exposure.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "6809A07978BC05C54435F8846562E1F33C02B8BC86D76FFC2A6CC30CE2255337",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\field.rs"
+        "Path":  "<WORKSPACE>\\src\\field.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "3306F5C181770B356466DB6C75E69C5849670D16B04C13138095EB770AB00D60",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\idempotency.rs"
+        "Path":  "<WORKSPACE>\\src\\idempotency.rs"
     },
     {
         "Algorithm":  "SHA256",
-        "Hash":  "C5BE6A1D8CCC67395953CF486C3A5E54CE23A54DF0E87059AB7DD3F6F73CA6C0",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\ipc.rs"
+        "Hash":  "FC57CF105D0868B906FADB1DCE6A2F282C06B89E59F407C1A168C48A85BF2284",
+        "Path":  "<WORKSPACE>\\src\\ipc.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "16D8D0A2A4E8E82B46F21E788D691C3EF39AB735692161D3BC2242049A55FF58",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\lib.rs"
+        "Path":  "<WORKSPACE>\\src\\lib.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "86EC9EB609D878D3CC57881444389C81D467F1B7080DD81CA30625C5F826F890",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\main.rs"
+        "Path":  "<WORKSPACE>\\src\\main.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "8FA29B221D0F7D404803B6187D93261A541E73E536F0E9ED87018C95A772E1BC",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\mesh.rs"
+        "Path":  "<WORKSPACE>\\src\\mesh.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "918D10362EF5713A3583CAE0EB085C9C750FC2A33945F7E07C63F96F1CED190C",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\metrics.rs"
+        "Path":  "<WORKSPACE>\\src\\metrics.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "7DB5107DFC62D57F8739B0C17AECD41B715025C2BD536F94FFC6A1C5F17E254E",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\operations.rs"
+        "Path":  "<WORKSPACE>\\src\\operations.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "1D52FD80C1623BE982F37F01A2C8C9D17348FF2DA1FC54211DFE038D48343229",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\operator_main.rs"
+        "Path":  "<WORKSPACE>\\src\\operator_main.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "38AB96F79E24C048B623C0179ECA8CE52B52BBCC0F31358586F4A7DC381255C5",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\packaging.rs"
+        "Path":  "<WORKSPACE>\\src\\packaging.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "2CC88956EFEE36E0FF9A616D086967E2276570F602057027E7B65832513DC1EE",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\scout.rs"
+        "Path":  "<WORKSPACE>\\src\\scout.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "5E1F9A3F5A21789ED620BA4A3FAB43C706F0C74C6E4346FBA76BE8E6D5DF3860",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\adapters\\github.rs"
+        "Path":  "<WORKSPACE>\\src\\adapters\\github.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "712EED5527E713DE01F74D3753AF0E4F41345C3C033158E7FDDEB74F8E5F978E",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\adapters\\github_production.rs"
+        "Path":  "<WORKSPACE>\\src\\adapters\\github_production.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "FB091C0233FCF79125C6F8BF8ED9C2DFE6219258B1853E9B34A92933752C6E81",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\adapters\\mod.rs"
+        "Path":  "<WORKSPACE>\\src\\adapters\\mod.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "D0FE213505DD0745A93568EC66D47C881579CC812FDFDED8A46D5ABAFC5C16EE",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\src\\adapters\\webhook_sandbox.rs"
+        "Path":  "<WORKSPACE>\\src\\adapters\\webhook_sandbox.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "C408D9A7E04CBC49DE8F2359787A641E14AC8F396AEFC59A11290626D598B3D4",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\broker_transaction.rs"
+        "Path":  "<WORKSPACE>\\tests\\broker_transaction.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "5F39C049A3AB23AB8F1A215AC0E57A6AEDA6A1ADFC2C998347BDAE5234336691",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\chaos_resilience.rs"
+        "Path":  "<WORKSPACE>\\tests\\chaos_resilience.rs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "02FF364B4AF4F926D59BA2C95D02025626DFD274921DA742C5BF3F08508011A6",
+        "Path":  "<WORKSPACE>\\tests\\daemon_worm_anchor.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "1D5177CFF86E4920A7BC2CA4E5D85A069DEFF6B046386E3FC27C192B1D4C9627",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\ecosystem_mcp_receipt.rs"
+        "Path":  "<WORKSPACE>\\tests\\ecosystem_mcp_receipt.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "DEB0F6EE455ABD52060117F72A2AF7CC94DB59517C51B906F3D86C0388100C14",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\enterprise_hardening.rs"
+        "Path":  "<WORKSPACE>\\tests\\enterprise_hardening.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "DBA693C71B25AF34985228CF5A5E5053B3FF0D710AFF1F1A75BBF72AC2CB2FF5",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\enterprise_live.rs"
+        "Path":  "<WORKSPACE>\\tests\\enterprise_live.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "455082D43C3575D4DE6D2EDCBBD51AD1950526BAB3EEF054D6C6A1F873CBACF8",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\enterprise_tls_startup.rs"
+        "Path":  "<WORKSPACE>\\tests\\enterprise_tls_startup.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "4B40BA5C7A0EB02D583B1E7AAF9357780363B126A950E085EE8DF2447CA45A94",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\forensic_residue.rs"
+        "Path":  "<WORKSPACE>\\tests\\forensic_residue.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "792C9753399C716611BB6A7B6B55BF6503B38E46670770899A00AD5EF78646B9",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\installation_smoke.rs"
+        "Path":  "<WORKSPACE>\\tests\\installation_smoke.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "BFC33EBFFD3169ECF540CED7D591FFBA0C1F2FE2F2488F863F0C3CA20E8BA52F",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\ipc_isolation.rs"
+        "Path":  "<WORKSPACE>\\tests\\ipc_isolation.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "739AD6AF7DAA65BFEC4B79E9AA790D5E8196354DEB98D384953CD5F9EAAACE41",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\operations_resilience.rs"
+        "Path":  "<WORKSPACE>\\tests\\operations_resilience.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "03A1EB14A8353EAF28F91AE0FAEABE30B0F4BCCFF11C5411ECBFFACC8E884DAD",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\package_permissions.rs"
+        "Path":  "<WORKSPACE>\\tests\\package_permissions.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "409BC646EAA329A4055D01DEE4AC0455759159BC5FF52FA76A35EBC1519C9C85",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\pilot_daemon_smoke.rs"
+        "Path":  "<WORKSPACE>\\tests\\pilot_daemon_smoke.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "1D9E3ED6C212C05131A53EA8FE91546064BBB4C7AAA1876CB987EF68EB3DB410",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\pilot_field_idempotency.rs"
+        "Path":  "<WORKSPACE>\\tests\\pilot_field_idempotency.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "8169B64B0001DC3DAA68F8B9583172B173C59DDAC936E8E9FD5A3FF0D3A2BD16",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\pilot_github_issue.rs"
+        "Path":  "<WORKSPACE>\\tests\\pilot_github_issue.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "D4C0B0622393DCE27ED8CC21F6AE6C73E63276B7A6FF8D1EE105F085CB72D294",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\pipeline_integration.rs"
+        "Path":  "<WORKSPACE>\\tests\\pipeline_integration.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "126950F92B5E9EAD7B0E10744A5046E308B3A06C2E521C9CD83A2C59922E9C4B",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\private_files.rs"
+        "Path":  "<WORKSPACE>\\tests\\private_files.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "047F95EA0EC30387EE2AA7EA76F41FD0BC3B02F738FAAB2D2878B5533420443E",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\reference_flow.rs"
+        "Path":  "<WORKSPACE>\\tests\\reference_flow.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "53B683707A540F8BCDD4AB3CA14D6F1D099F82748A6271E2F9C7036FF6D49041",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\reference_verifier.rs"
+        "Path":  "<WORKSPACE>\\tests\\reference_verifier.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "75C6BD11FC26602141D1B3EF67F1F19783D1B89BFFCD8178E8927FE9615833CD",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\tests\\terminal_admission.rs"
+        "Path":  "<WORKSPACE>\\tests\\terminal_admission.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "B5162FC02027FD25EA94EDB2DECAD5511234BF67265C6B5673095BA31A929D7D",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\crates\\ipc_os\\Cargo.toml"
+        "Path":  "<WORKSPACE>\\crates\\ipc_os\\Cargo.toml"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "64768028D312BBC7FF10D07F336274859F351A867F5A6787C6E0824AFB22886D",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\crates\\ipc_os\\src\\lib.rs"
+        "Path":  "<WORKSPACE>\\crates\\ipc_os\\src\\lib.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "73742549E3F229492BF791A8CA466D88E8908DCA498FFEB237563BED28BAE42B",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\crates\\memlock\\Cargo.toml"
+        "Path":  "<WORKSPACE>\\crates\\memlock\\Cargo.toml"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "5E1600D179556C4EFBC0CD1C27F3643F98C6B06A0B563F1F297470A6F2174298",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\crates\\memlock\\probe\\linux_fork_probe.rs"
+        "Path":  "<WORKSPACE>\\crates\\memlock\\probe\\linux_fork_probe.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "896456DC0454898C703FE7649583BFFF5E5CEFF070F40674BC4AC74023B35B4E",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\crates\\memlock\\src\\lib.rs"
+        "Path":  "<WORKSPACE>\\crates\\memlock\\src\\lib.rs"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "079EC96A79854FC52B20E8F6ABAC8C96108D0C78CEACA91822AC318BADCCC74C",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\client.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\client.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "5BEEDDA8571337E21AAE98FF4E27A099E0A59A368B2416A831E2DFD358201073",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\ecosystem.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\ecosystem.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "14FFBCE44E23783B64AF36A5E1140A6A98AF93BA22CAB4F1D175F7775D8B1824",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\enterprise.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\enterprise.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "6AB593FB0108DDC540612CC8DE3880DD725505B322E6406ECDD9E2C230CD21CE",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\errors.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\errors.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "CFB355B0AB88D6DD8DF9234798AD918B11054F1D66D4C2F4EE972A700CCCF52A",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\framing.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\framing.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "F3F3D911C9FD1601453D8987AC2833D136FB311552F043BE846FA0C1966008DB",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\identity.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\identity.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "C45EA7F012E4A5114A5C1F7C8FE68E459128E95FFFDF2ADC37D22D82C45E7CAB",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\models.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\models.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "CBFC6EB9A0629674C850F6E7C389CE8DCB280F103DF03ACC2B4B3F2F58424403",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\operations.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\operations.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "50F981914E615BAA605B76C1EADCF9B778419779A68106A3E6BFC7DC5B8E9A97",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\packaging.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\packaging.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "9B287CA4E6806F8B76E1D4876897112366653F249C40D3F4705635858E91C05D",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\transport.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\transport.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "D5B39035B4BACBE585E6E015FA9C9B949AE4C4221F43CB5F76444E8FFCDCDF2A",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\_unix.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\_unix.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "BEFEA9626191954DA79599D1FAA3773082D9DC60C2B15FE0B79A135493477866",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\_windows.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\_windows.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "61131D68C3782EAA8D869999610517D5E8D50CE0FD57A43EA394D483CD2EDD04",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\__init__.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\__init__.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "3029E412D4BA0036D270FBC6378F536D2C936CD4F494C930167D1A02377DA1A4",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\adapters\\github.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\adapters\\github.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "6F2C8CD0BD32F9780B560B6350016C0B0381EF0116F8785EF36F2CB0AA035E3B",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\adapters\\webhook_sandbox.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\adapters\\webhook_sandbox.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "A423A4DD1D7B03C1D52684F559B0111ADA11362AC18B7EB679BE1EB1D0128AFA",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\clients\\python\\src\\nexus_ephemera\\adapters\\__init__.py"
+        "Path":  "<WORKSPACE>\\clients\\python\\src\\nexus_ephemera\\adapters\\__init__.py"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "503EB4B376F4CB09A5451164B03DD6BFFC8C32B7295B452FF40A4047025E64AB",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\Cargo.toml"
+        "Path":  "<WORKSPACE>\\Cargo.toml"
     },
     {
         "Algorithm":  "SHA256",
         "Hash":  "F4EB53796692FAB678B31C1D308422F3202089BB7F2151CE0FBEBBB3E078B6D1",
-        "Path":  "C:\\Users\\HP\\Projects\\nexus-ephemera-antigravity\\Cargo.lock"
+        "Path":  "<WORKSPACE>\\Cargo.lock"
     }
 ]
