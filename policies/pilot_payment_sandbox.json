@@ -1,0 +1,11 @@
+{
+  "role": "payout_agent",
+  "service_account_id": "payout",
+  "provider": "payment_sandbox_webhook",
+  "method": "POST",
+  "endpoint": "https://sandbox.payments.example/v1/payouts",
+  "allowed_currencies": ["EUR", "USD"],
+  "max_amount_cents": 100000,
+  "allowed_fields": ["amount_cents", "currency", "recipient_id", "reference"],
+  "denied_capabilities": ["delete", "infrastructure", "refund_override", "wire_unbounded"]
+}

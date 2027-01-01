@@ -1,6 +1,6 @@
 # Distribution, provenance and supported deployment
 
-Current source version: 0.3.0-rc.1. No test run alone creates a sealed release.
+Current source version: 0.3.0-rc.2. No test run alone creates a sealed release.
 
 ## Release path
 

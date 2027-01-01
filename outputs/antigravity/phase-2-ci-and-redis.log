@@ -1,0 +1,388 @@
+# Phase 2 CI, Real Redis (seed -> restart -> verify), and Benchmarks Evidence
+commit_sha: d6c1ca5ff1a7951470e77913df983b2ed4ed5b7b
+commit_short: d6c1ca5
+branch: chore/audit-remediation-v0.3.0-rc.2
+timestamp_utc: 2026-12-29T16:38:02.0898665Z
+os: Microsoft Windows NT 10.0.26300.0
+cpu_cores: 12
+rustc: rustc 1.98.1 (48a229cea 2026-09-01)
+cargo: cargo 1.98.1 (797e8a9bc 2026-08-05)
+docker_server: 29.6.1
+
+
+=== remote_ci_check_current_sha ===
+
+EXIT_CODE: 0 (PASS)
+
+Remote CI status for commit d6c1ca5ff1a7951470e77913df983b2ed4ed5b7b (chore/audit-remediation-v0.3.0-rc.2):
+- Linux remote CI (ubuntu-latest): BLOCKED (branch not pushed; workflow triggers on main/master/release/* and PRs to main/master)
+- macOS remote CI (macos-latest): BLOCKED (branch not pushed; workflow triggers on main/master/release/* and PRs to main/master)
+- Windows remote CI (windows-latest): BLOCKED (branch not pushed; local Windows run + real Docker redis:7.4 recorded below)
+- Baseline historical commit 88ae663 CI run 44132554490 is recorded below strictly as historical context, NOT as evidence for d6c1ca5.
+
+=== historical_baseline_88ae663_ci_run_44132554490 ===
+
+✓ main Nexus-Ephemera CI · 44132554490
+Triggered via push about 1 month ago
+
+JOBS
+✓ Build, Clippy, Format & Test (ubuntu-latest) in 6m51s (ID 134213269664)
+✓ Build, Clippy, Format & Test (windows-latest) in 12m6s (ID 134213269877)
+✓ Build, Clippy, Format & Test (macos-latest) in 7m58s (ID 134213271518)
+✓ Real Redis multiprocess claims and durable failure paths in 2m29s (ID 134213272293)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build, Clippy, Format & Test (ubuntu-latest): .github#2
+
+- "The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748"
+Build, Clippy, Format & Test (ubuntu-latest): .github#1
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build, Clippy, Format & Test (windows-latest): .github#3
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build, Clippy, Format & Test (macos-latest): .github#2
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Build, Clippy, Format & Test (macos-latest): .github#1
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Real Redis multiprocess claims and durable failure paths: .github#2
+
+- "The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748"
+Real Redis multiprocess claims and durable failure paths: .github#1
+
+
+ARTIFACTS
+real-redis-evidence
+pilot-evidence-macos-latest
+pilot-evidence-windows-latest
+pilot-evidence-ubuntu-latest
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/baturhantasdelen-sudo/nexus-ephemera/actions/runs/44132554490
+
+EXIT_CODE: 0 (PASS)
+
+=== verify_enterprise_redis (real Docker redis:7.4 AOF always + noeviction, seed -> restart -> verify) ===
+29.6.1
+ba9f3be89f64f300c82d424b92d5c5520e7542e456dd7394f9b3594561ee5e84
+cargo.exe :     Finished `release` profile [optimized] target(s) in 0.28s
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
++         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.28s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running unittests src\lib.rs (target\release\deps\nexus_ephemera-59581193e00a5813.exe)
+
+running 6 tests
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.08s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.06s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.05s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.06s
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.05s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.04s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.05s
+
+test enterprise_runtime::tests::redis_lost_ack_and_same_key_race_never_create_a_second_leader ... ok
+test enterprise_runtime::tests::redis_authenticated_route_denials_quarantine_and_success_resets_counter ... ok
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+test enterprise_runtime::tests::redis_completion_audit_failure_is_cached_partial_and_closes_admission ... ok
+test enterprise_runtime::tests::redis_fencing_cache_partial_conflict_capacity_and_quarantine ... ok
+test enterprise_runtime::tests::redis_operator_inspection_cannot_release_or_cross_tenant_claims ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 84 filtered out; finished in 0.40s
+
+cargo.exe :     Finished `release` profile [optimized] target(s) in 0.69s
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
++         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.69s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running tests\enterprise_live.rs (target\release\deps\enterprise_live-94d5f569f098604c.exe)
+
+running 1 test
+peer_ok pid=4048
+peer_ok pid=4048
+test enterprise_two_daemons_forward_once_and_enforce_raw_ipc_policy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
+
+cargo.exe :     Finished `release` profile [optimized] target(s) in 0.60s
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
++         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.60s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running unittests src\lib.rs (target\release\deps\nexus_ephemera-59581193e00a5813.exe)
+
+running 1 test
+test enterprise_runtime::tests::restart_seed_committed_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.11s
+
+nexus-test-8f3dfa8c3d984648a6c368df5078ea24
+cargo.exe :     Finished `release` profile [optimized] target(s) in 0.45s
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
++         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Finished `r...get(s) in 0.45s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+     Running unittests src\lib.rs (target\release\deps\nexus_ephemera-59581193e00a5813.exe)
+
+running 1 test
+test enterprise_runtime::tests::restart_verify_committed_receipt ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.03s
+
+PASS: real Redis claims, two live daemons, TLS, crash uncertainty and AOF restart
+
+EXIT_CODE: 0 (PASS)
+
+=== cargo bench --locked --bench lifecycle_bench ===
+cargo :    Compiling proc-macro2 v1.0.107
+At <SCRATCH>\run_phase2.ps1:61 char:5
++     cargo bench --locked --bench lifecycle_bench
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling windows-link v0.2.1
+   Compiling smallvec v1.16.5
+   Compiling stable_deref_trait v1.2.1
+   Compiling typenum v1.20.1
+   Compiling bytes v1.12.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling pin-project-lite v0.2.17
+   Compiling getrandom v0.2.17
+   Compiling windows-sys v0.61.2
+   Compiling parking_lot_core v0.9.12
+   Compiling version_check v0.9.5
+   Compiling scopeguard v1.2.0
+   Compiling futures-core v0.3.34
+   Compiling lock_api v0.4.14
+   Compiling litemap v0.8.3
+   Compiling utf_types v1.0.0
+   Compiling subtle v2.6.1
+   Compiling writeable v0.6.4
+   Compiling generic-array v0.14.7
+   Compiling cc v1.11.2
+   Compiling itoa v1.0.19
+   Compiling utf8_iter v1.1.0
+   Compiling rand_core v0.6.4
+   Compiling parking_lot v0.12.5
+   Compiling once_cell v1.21.4
+   Compiling icu_normalizer_data v2.4.0
+   Compiling memchr v2.8.3
+   Compiling untrusted v0.9.0
+   Compiling icu_properties_data v2.4.0
+   Compiling http v1.5.0
+   Compiling percent-encoding v2.3.2
+   Compiling futures-sink v0.3.34
+   Compiling rustls v0.23.46
+   Compiling futures-task v0.3.34
+   Compiling httparse v1.10.1
+   Compiling futures-io v0.3.34
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling slab v0.4.12
+   Compiling windows_x86_64_msvc v0.52.6
+   Compiling crypto-common v0.1.7
+   Compiling zerocopy v0.8.63
+   Compiling futures-util v0.3.34
+   Compiling try-lock v0.2.5
+   Compiling base64 v0.23.1
+   Compiling libc v0.2.191
+   Compiling tower-service v0.3.3
+   Compiling http-body v1.1.0
+   Compiling serde_core v1.0.229
+   Compiling want v0.3.2
+   Compiling form_urlencoded v1.2.2
+   Compiling tracing-core v0.1.36
+   Compiling hybrid-array v0.4.15
+   Compiling atomic-waker v1.1.2
+   Compiling windows-targets v0.52.6
+   Compiling inout v0.1.4
+   Compiling ring v0.17.14
+   Compiling futures-channel v0.3.34
+   Compiling sync_wrapper v1.0.2
+   Compiling zmij v1.0.23
+   Compiling getrandom v0.4.3
+   Compiling tracing v0.1.44
+   Compiling cpufeatures v0.2.17
+   Compiling ipnet v2.12.2
+   Compiling tower-layer v0.3.3
+   Compiling crypto-common v0.2.2
+   Compiling windows-sys v0.59.0
+   Compiling universal-hash v0.5.1
+   Compiling bitflags v2.13.2
+   Compiling opaque-debug v0.3.1
+   Compiling log v0.4.35
+   Compiling serde v1.0.229
+   Compiling const-oid v0.10.3
+   Compiling serde_json v1.0.154
+   Compiling poly1305 v0.8.0
+   Compiling http-body-util v0.1.5
+   Compiling aead v0.5.2
+   Compiling combine v4.6.9
+   Compiling fiat-crypto v0.3.0
+   Compiling ryu v1.0.23
+   Compiling xxhash-rust v0.8.21
+   Compiling arcstr v1.2.0
+   Compiling sha1_smol v1.0.1
+   Compiling synstructure v0.14.0
+   Compiling cmov v0.5.4
+   Compiling cpufeatures v0.3.1
+   Compiling uuid v1.29.2
+   Compiling base64 v0.22.1
+   Compiling deranged v0.5.9
+   Compiling num-conv v0.2.2
+   Compiling powerfmt v0.2.1
+   Compiling time-core v0.1.9
+   Compiling pem v4.0.0
+   Compiling time v0.3.55
+   Compiling zeroize_derive v1.5.0
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.4
+   Compiling schannel v0.1.30
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zeroize v1.9.1
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling rustls-pki-types v1.16.0
+   Compiling tokio-macros v2.7.2
+   Compiling block-buffer v0.12.1
+   Compiling cipher v0.4.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling rustls-webpki v0.103.17
+   Compiling webpki-roots v1.0.12
+   Compiling rustls-native-certs v0.8.5
+   Compiling tokio v1.54.1
+   Compiling chacha20 v0.9.1
+   Compiling zerofrom v0.1.8
+   Compiling digest v0.11.3
+   Compiling serde_derive v1.0.229
+   Compiling yoke v0.8.4
+   Compiling rand_chacha v0.3.1
+   Compiling sha2 v0.11.1
+   Compiling chacha20poly1305 v0.10.1
+   Compiling nexus-ephemera-memlock v0.3.0-rc.2 (<WORKSPACE>\crates\memlock)
+   Compiling yasna v0.6.0
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling rand v0.8.8
+   Compiling rcgen v0.14.10
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling orion v0.18.1
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.8
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling redis v1.8.2
+   Compiling hyper v1.12.0
+   Compiling tokio-rustls v0.26.6
+   Compiling tower v0.5.3
+   Compiling nexus-ephemera-ipc-os v0.3.0-rc.2 (<WORKSPACE>\crates\ipc_os)
+   Compiling tower-http v0.6.11
+   Compiling hyper-util v0.1.21
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
+    Finished `bench` profile [optimized] target(s) in 2m 40s
+     Running benches\lifecycle_bench.rs (target\release\deps\lifecycle_bench-0c9d0d4c7311199a.exe)
+samples=64
+locked_alloc_p95_us=13 locked_alloc_p99_us=60
+seal_open_p95_us=107 seal_open_p99_us=327
+agent_execute_p95_us=23 agent_execute_p99_us=47
+
+EXIT_CODE: 0 (PASS)
+
+=== cargo bench --locked --bench ipc_e2e_bench ===
+cargo :    Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
+At <SCRATCH>\run_phase2.ps1:65 char:5
++     cargo bench --locked --bench ipc_e2e_bench
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling ne...ra-antigravity):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `bench` profile [optimized] target(s) in 31.85s
+     Running benches\ipc_e2e_bench.rs (target\release\deps\ipc_e2e_bench-fed363c23b8cc846.exe)
+=== baseline_in_process ===
+baseline_0ms_n60: ok=60 rate_limited=0 err=0 min_us=0 p50_us=0 p95_us=0 p99_us=0 max_us=0 wall_ms=0.01 throughput_rps=11111111.11
+baseline_10ms_n40: ok=40 rate_limited=0 err=0 min_us=10203 p50_us=10433 p95_us=10685 p99_us=10721 max_us=10721 wall_ms=418.28 throughput_rps=95.63
+baseline_50ms_n20: ok=20 rate_limited=0 err=0 min_us=50151 p50_us=50378 p95_us=50676 p99_us=50731 max_us=50731 wall_ms=1008.57 throughput_rps=19.83
+=== ipc_e2e_serial_daemon ===
+ipc_0ms_c1_n50_dispatches50: ok=50 rate_limited=0 err=0 min_us=9314 p50_us=16158 p95_us=18542 p99_us=19162 max_us=19162 wall_ms=816.44 throughput_rps=61.24
+ipc_0ms_c1_burst100_dispatches100: ok=100 rate_limited=0 err=0 min_us=6707 p50_us=16450 p95_us=18488 p99_us=20760 max_us=20985 wall_ms=1631.08 throughput_rps=61.31
+ipc_10ms_c1_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=14896 p50_us=16183 p95_us=18692 p99_us=20452 max_us=20452 wall_ms=664.81 throughput_rps=60.17
+ipc_10ms_c4_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=12313 p50_us=34185 p95_us=203720 p99_us=486857 max_us=486857 wall_ms=700.64 throughput_rps=57.09
+ipc_10ms_c8_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=16539 p50_us=33810 p95_us=483338 p99_us=634207 max_us=634207 wall_ms=683.56 throughput_rps=58.52
+ipc_10ms_c16_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=16377 p50_us=50367 p95_us=650908 p99_us=749827 max_us=749827 wall_ms=750.05 throughput_rps=53.33
+ipc_10ms_c32_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=17193 p50_us=318140 p95_us=684747 p99_us=749708 max_us=749708 wall_ms=750.08 throughput_rps=53.33
+ipc_10ms_c40_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=16056 p50_us=383715 p95_us=697821 p99_us=762240 max_us=762240 wall_ms=762.50 throughput_rps=52.46
+ipc_50ms_c1_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=52495 p50_us=64699 p95_us=68695 p99_us=69286 max_us=69286 wall_ms=2528.76 throughput_rps=15.82
+ipc_50ms_c4_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=66346 p50_us=198646 p95_us=547147 p99_us=762881 max_us=762881 wall_ms=2476.08 throughput_rps=16.15
+ipc_50ms_c8_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=57383 p50_us=129892 p95_us=1666632 p99_us=2189421 max_us=2189421 wall_ms=2438.64 throughput_rps=16.40
+ipc_50ms_c16_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=68275 p50_us=713291 p95_us=2015021 p99_us=2390688 max_us=2390688 wall_ms=2565.10 throughput_rps=15.59
+ipc_50ms_c32_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=65415 p50_us=1176618 p95_us=2338629 p99_us=2452579 max_us=2452579 wall_ms=2453.36 throughput_rps=16.30
+ipc_50ms_c40_n40_dispatches40: ok=40 rate_limited=0 err=0 min_us=54502 p50_us=1231415 p95_us=2369048 p99_us=2486543 max_us=2486543 wall_ms=2486.80 throughput_rps=16.08
+=== worker_gate_saturation ===
+worker_cap=32
+worker_gate_acquire_32: ok=32 rate_limited=0 err=0 min_us=0 p50_us=0 p95_us=0 p99_us=0 max_us=0 wall_ms=0.01 throughput_rps=6037735.85
+worker_gate_shed_overflow_1000: ok=1000 rate_limited=0 err=0 min_us=0 p50_us=0 p95_us=0 p99_us=0 max_us=180 wall_ms=0.33 throughput_rps=3064664.42
+
+EXIT_CODE: 0 (PASS)
+
+RESULT: PASS (local Windows + real Redis + benchmarks; remote Linux/macOS/Windows CI for new SHA: BLOCKED)

@@ -115,13 +115,17 @@ impl std::ops::Deref for MeshGuard<'_> {
     type Target = MeshState;
 
     fn deref(&self) -> &MeshState {
-        self.lock.as_ref().expect("mesh state present after ensure")
+        self.lock.as_ref().expect(
+            "invariant: ensure_mesh_viable populates MeshState before constructing MeshGuard",
+        )
     }
 }
 
 impl std::ops::DerefMut for MeshGuard<'_> {
     fn deref_mut(&mut self) -> &mut MeshState {
-        self.lock.as_mut().expect("mesh state present after ensure")
+        self.lock.as_mut().expect(
+            "invariant: ensure_mesh_viable populates MeshState before constructing MeshGuard",
+        )
     }
 }
 

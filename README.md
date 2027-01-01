@@ -1,6 +1,6 @@
 # nexus-ephemera
 
-Sensitive-memory lifecycle protection for an offline scout, an AEAD mesh, and brokered agent calls. Version 0.3.0-rc.1 (remediation candidate; not a sealed release).
+Sensitive-memory lifecycle protection for an offline scout, an AEAD mesh, and brokered agent calls. Version 0.3.0-rc.2 (remediation candidate; not a sealed release).
 
 Production agents must use `TenantClient.execute_payload` against `nexus-daemon --enterprise-config`. See [the enforced execution contract](docs/production_execution.md). The `reference-pilots` feature and `--reference-mode` are demonstrations, not durable production paths.
 

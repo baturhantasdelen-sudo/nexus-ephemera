@@ -49,3 +49,16 @@ class PilotGateTests(unittest.TestCase):
                 else: bad["gates"]["customer_acceptance"]["evidence"]="../review.txt"
                 p.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError): m.evaluate(p,"a"*40)
+
+    def test_template_matches_gates_including_pod_network_microvm_isolation(self):
+        self.assertIn("pod_network_microvm_isolation", m.GATES)
+        template_path = Path(__file__).resolve().parents[2] / "pilot" / "acceptance.template.json"
+        template = json.loads(template_path.read_text(encoding="utf-8"))
+        self.assertEqual(set(template["gates"]), set(m.GATES))
+        with tempfile.TemporaryDirectory() as d:
+            manifest = Path(d).resolve(strict=True) / "acceptance.json"
+            template["commit"] = "a" * 40
+            manifest.write_text(json.dumps(template), encoding="utf-8")
+            blocked = m.evaluate(manifest, "a" * 40)
+            self.assertIn("pod_network_microvm_isolation", blocked)
+            self.assertEqual(len(blocked), len(m.GATES))

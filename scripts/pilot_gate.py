@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-GATES = ('same_commit_ci', 'release_provenance', 'clean_install', 'agent_secret_isolation', 'agent_egress_isolation', 'policy_denials', 'lost_ack', 'same_key_concurrency', 'restart_recovery', 'redis_failover_topology', 'audit_before_dispatch', 'audit_after_dispatch', 'external_audit_anchor', 'audit_rotation', 'credential_rotation_revocation', 'graceful_shutdown', 'load_capacity', 'backup_restore', 'upgrade_rollback', 'operator_reconciliation', 'independent_review', 'customer_acceptance')
+GATES = ('same_commit_ci', 'release_provenance', 'clean_install', 'agent_secret_isolation', 'agent_egress_isolation', 'pod_network_microvm_isolation', 'policy_denials', 'lost_ack', 'same_key_concurrency', 'restart_recovery', 'redis_failover_topology', 'audit_before_dispatch', 'audit_after_dispatch', 'external_audit_anchor', 'audit_rotation', 'credential_rotation_revocation', 'graceful_shutdown', 'load_capacity', 'backup_restore', 'upgrade_rollback', 'operator_reconciliation', 'independent_review', 'customer_acceptance')
 MAX_MANIFEST=65536
 MAX_EVIDENCE=16*1024*1024
 

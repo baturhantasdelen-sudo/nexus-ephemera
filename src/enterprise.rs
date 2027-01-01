@@ -1178,16 +1178,12 @@ fn parse_token(token: &str) -> Result<(String, String, u64, String), IpcError> {
             return Err(IpcError::Malformed);
         }
     }
-    if account.is_none() || role.is_none() || expires.is_none() || mac.is_none() || policy.is_none()
-    {
+    let (Some(account), Some(role), Some(expires), Some(policy), Some(_mac)) =
+        (account, role, expires, policy, mac)
+    else {
         return Err(IpcError::Malformed);
-    }
-    Ok((
-        account.expect("account checked"),
-        role.expect("role checked"),
-        expires.expect("expiry checked"),
-        policy.expect("policy checked"),
-    ))
+    };
+    Ok((account, role, expires, policy))
 }
 
 fn decode_mac(token: &str) -> Result<Vec<u8>, IpcError> {

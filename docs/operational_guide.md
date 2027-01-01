@@ -1,6 +1,6 @@
 # Operational guide
 
-This is the historical pilot guide for `nexus-ephemera` 0.2.0; the current 0.3.0-rc.1 candidate uses the [production execution contract](production_execution.md). It covers installing `nexus-daemon`, the 64 MiB lock quota, `CleanupIncomplete` retries, and integer metrics. It does not add a guarantee against privileged `ptrace`, cold boot, DMA, or a physical DRAM read.
+This is the historical pilot guide for `nexus-ephemera` 0.2.0; the current 0.3.0-rc.2 candidate uses the [production execution contract](production_execution.md). It covers installing `nexus-daemon`, the 64 MiB lock quota, `CleanupIncomplete` retries, and integer metrics. It does not add a guarantee against privileged `ptrace`, cold boot, DMA, or a physical DRAM read.
 
 ## Install
 

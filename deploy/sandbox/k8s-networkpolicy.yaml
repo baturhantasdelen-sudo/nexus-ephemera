@@ -1,0 +1,51 @@
+# Reference NetworkPolicies for the Nexus Ephemera sandbox namespace.
+# Replace placeholder CIDRs with your actual Redis TLS endpoint and allowlisted
+# provider HTTPS egress IPs/proxy before applying in any environment.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nexus-sandbox-default-deny
+  namespace: nexus-sandbox
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nexus-sandbox-broker-egress
+  namespace: nexus-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: nexus-ephemera
+      app.kubernetes.io/component: sandbox-reference
+  policyTypes:
+    - Egress
+  egress:
+    # DNS resolution only to kube-dns / CoreDNS inside the cluster.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Durable Redis TLS (replace with dedicated Redis service CIDR / selector).
+    - to:
+        - ipBlock:
+            cidr: 10.200.0.10/32
+      ports:
+        - protocol: TCP
+          port: 6379
+    # Allowlisted outbound HTTPS provider egress proxy (replace with real CIDR).
+    - to:
+        - ipBlock:
+            cidr: 10.200.1.0/24
+      ports:
+        - protocol: TCP
+          port: 443

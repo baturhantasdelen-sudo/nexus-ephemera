@@ -1,5 +1,6 @@
 //! Offline operator boundary. No agent IPC, no claim mutation, no retry command.
 #![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 use nexus_ephemera::enterprise_runtime::{OperationState, RedisIdempotency};
 use serde::Deserialize;
 use std::{path::Path, process::ExitCode, time::Duration};

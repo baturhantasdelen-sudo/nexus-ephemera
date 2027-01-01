@@ -4,6 +4,7 @@
 //! `forbid(unsafe_code)`.
 
 #![allow(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 
 #[cfg(unix)]
 use std::io;

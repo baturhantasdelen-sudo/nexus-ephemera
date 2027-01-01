@@ -1,0 +1,64 @@
+cargo.exe :    Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
++         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling ne...ra-antigravity):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `release` profile [optimized] target(s) in 1m 18s
+     Running unittests src\lib.rs (target\release\deps\nexus_ephemera-59581193e00a5813.exe)
+
+running 6 tests
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+
+running 1 test
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.04s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.04s
+
+test enterprise_runtime::tests::redis_lost_ack_and_same_key_race_never_create_a_second_leader ... ok
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered outtest result: 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.04s; finished in 0.02s
+
+
+
+ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered outok
+; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out
+
+; finished in 0.03s
+
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.02s
+
+test enterprise_runtime::tests::redis_authenticated_route_denials_quarantine_and_success_resets_counter ... ok
+test enterprise_runtime::tests::redis_multiprocess_claim_and_crash_remain_inconclusive ... ok
+test enterprise_runtime::tests::redis_completion_audit_failure_is_cached_partial_and_closes_admission ... ok
+test enterprise_runtime::tests::redis_fencing_cache_partial_conflict_capacity_and_quarantine ... ok
+test enterprise_runtime::tests::redis_operator_inspection_cannot_release_or_cross_tenant_claims ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 93 filtered out; finished in 0.32s
+

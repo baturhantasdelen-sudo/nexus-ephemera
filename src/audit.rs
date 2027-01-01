@@ -78,8 +78,10 @@ impl Ring {
             return;
         };
         let next = digest(self.prev, sequence, event);
-        if self.records.len() == CAP {
-            self.anchor = self.records.pop_front().expect("full ring").digest;
+        if self.records.len() == CAP
+            && let Some(oldest) = self.records.pop_front()
+        {
+            self.anchor = oldest.digest;
         }
         self.records.push_back(Record {
             sequence,

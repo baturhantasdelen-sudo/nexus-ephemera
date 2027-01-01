@@ -1,4 +1,4 @@
-# Production execution contract — 0.3.0-rc.1
+# Production execution contract — 0.3.0-rc.2
 
 This is a remediation candidate, not a certification or a new sealed tag.
 Historical v0.2.0 reports do not certify this working tree.

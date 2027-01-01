@@ -1,0 +1,17 @@
+cargo.exe :    Compiling nexus-ephemera v0.3.0-rc.2 (<WORKSPACE>)
+At <WORKSPACE>\scripts\verify_enterprise_redis.ps1:23 char:9
++         & cargo @CargoArguments 2>&1 | Tee-Object -FilePath (Join-Pat ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling ne...ra-antigravity):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `release` profile [optimized] target(s) in 1m 10s
+     Running tests\enterprise_live.rs (target\release\deps\enterprise_live-94d5f569f098604c.exe)
+
+running 1 test
+peer_ok pid=22396
+peer_ok pid=22396
+test enterprise_two_daemons_forward_once_and_enforce_raw_ipc_policy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+

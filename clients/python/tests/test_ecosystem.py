@@ -81,6 +81,12 @@ def test_mcp_tool_call_returns_seal_report_and_replay_stays_cached() -> None:
         edge = ProviderEdge()
         guard, broker = _guard(CountingBroker(edge))
         listed = await handle_mcp_message(guard, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        init = await handle_mcp_message(guard, {"jsonrpc": "2.0", "id": 0, "method": "initialize"})
+        init_result = init["result"]
+        assert isinstance(init_result, dict)
+        server_info = init_result["serverInfo"]
+        assert isinstance(server_info, dict)
+        assert server_info["version"] == "0.3.0-rc.2"
         assert broker.calls == 0
         tools = listed["result"]
         assert isinstance(tools, dict)

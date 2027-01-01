@@ -4,7 +4,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repository = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$evidence = [System.IO.Path]::GetFullPath($EvidenceDirectory)
+$evidence = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($EvidenceDirectory)
 New-Item -ItemType Directory -Force -Path $evidence | Out-Null
 $container = 'nexus-test-' + [Guid]::NewGuid().ToString('N')
 $docker = Get-Command docker -ErrorAction SilentlyContinue
@@ -60,6 +60,9 @@ try {
     & $dockerPath restart $container
     if ($LASTEXITCODE -ne 0) { throw 'Real Redis restart failed' }
     Wait-TestRedis
+    $binding = (& $dockerPath port $container '6379/tcp').Trim()
+    if ($LASTEXITCODE -ne 0 -or $binding -notmatch '^127\.0\.0\.1:[0-9]+$') { throw 'Unexpected post-restart test Redis binding' }
+    $env:NEXUS_TEST_REDIS_URL = 'redis://' + $binding
     Invoke-TestGate 'restart-verify.log' @('test','--locked','--release','--lib','enterprise_runtime::tests::restart_verify_committed_receipt','--','--ignored','--exact','--nocapture')
     'PASS: real Redis claims, two live daemons, TLS, crash uncertainty and AOF restart' | Tee-Object -FilePath (Join-Path $evidence 'result.txt')
 } finally {

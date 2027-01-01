@@ -108,6 +108,10 @@ overflow-checks = true
 name = "lifecycle_bench"
 harness = false
 
+[[bench]]
+name = "ipc_e2e_bench"
+harness = false
+
 
 [[test]]
 name = "pilot_github_issue"

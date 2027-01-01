@@ -1,6 +1,7 @@
 //! Broker daemon. The key is read from stdin and never from argv.
 
 #![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 
 use std::io::Write;
 use std::process::ExitCode;
@@ -10,9 +11,7 @@ use std::time::Duration;
 
 use nexus_ephemera::broker::{AuthorizedCall, BrokerError, SecureTransport, TransportReply};
 use nexus_ephemera::enterprise::{ServiceAccount, TenantDirectory};
-use nexus_ephemera::enterprise_runtime::{
-    FileCheckpointSink, HttpPayloadTransport, RedisIdempotency, TenantAuthority,
-};
+use nexus_ephemera::enterprise_runtime::{HttpPayloadTransport, RedisIdempotency, TenantAuthority};
 use nexus_ephemera::ipc::{BrokerDaemon, DaemonConfig, IpcError, LocalAcceptTransport};
 use nexus_ephemera_memlock::MemLockError;
 use zeroize::{Zeroize, Zeroizing};
@@ -29,6 +28,9 @@ struct LaunchArgs {
     init_package: bool,
     provision_store: bool,
     issue_token: Option<(String, String, u64)>,
+    audit_anchor_endpoint: Option<String>,
+    audit_anchor_token_file: Option<std::path::PathBuf>,
+    audit_anchor_ca_der: Option<std::path::PathBuf>,
 }
 
 #[derive(serde::Deserialize)]
@@ -45,6 +47,16 @@ struct EnterpriseFile {
     github_policy: Option<std::path::PathBuf>,
     #[serde(default)]
     github_token_file: Option<std::path::PathBuf>,
+    #[serde(default)]
+    webhook_policy: Option<std::path::PathBuf>,
+    #[serde(default)]
+    webhook_token_file: Option<std::path::PathBuf>,
+    #[serde(default)]
+    audit_anchor_endpoint: Option<String>,
+    #[serde(default)]
+    audit_anchor_token_file: Option<std::path::PathBuf>,
+    #[serde(default)]
+    audit_anchor_ca_der: Option<std::path::PathBuf>,
 }
 
 impl Drop for EnterpriseFile {
@@ -57,6 +69,7 @@ enum DaemonTransport {
     Local(LocalAcceptTransport),
     Http(HttpPayloadTransport),
     Github(nexus_ephemera::adapters::github_production::GithubTransport),
+    WebhookSandbox(nexus_ephemera::adapters::webhook_sandbox::WebhookSandboxTransport),
 }
 impl SecureTransport for DaemonTransport {
     fn dispatch(&mut self, call: &AuthorizedCall<'_>) -> Result<TransportReply, BrokerError> {
@@ -64,6 +77,7 @@ impl SecureTransport for DaemonTransport {
             Self::Local(inner) => inner.dispatch(call),
             Self::Http(inner) => inner.dispatch(call),
             Self::Github(inner) => inner.dispatch(call),
+            Self::WebhookSandbox(inner) => inner.dispatch(call),
         }
     }
     fn dispatch_payload(
@@ -77,6 +91,7 @@ impl SecureTransport for DaemonTransport {
             )),
             Self::Http(inner) => inner.dispatch_payload(call, payload),
             Self::Github(inner) => inner.dispatch_payload(call, payload),
+            Self::WebhookSandbox(inner) => inner.dispatch_payload(call, payload),
         }
     }
 }
@@ -194,13 +209,43 @@ fn run() -> Result<(), IpcError> {
         if args.provision_store {
             store.provision()?;
         }
-        let sink = Arc::new(FileCheckpointSink::new(enterprise.checkpoint_path.clone()));
+        if (args.audit_anchor_endpoint.is_some() && enterprise.audit_anchor_endpoint.is_some())
+            || (args.audit_anchor_token_file.is_some()
+                && enterprise.audit_anchor_token_file.is_some())
+            || (args.audit_anchor_ca_der.is_some() && enterprise.audit_anchor_ca_der.is_some())
+        {
+            return Err(IpcError::Protocol("duplicate audit anchor configuration"));
+        }
+        let anchor_endpoint = args
+            .audit_anchor_endpoint
+            .as_deref()
+            .or(enterprise.audit_anchor_endpoint.as_deref());
+        let anchor_token_file = args
+            .audit_anchor_token_file
+            .as_deref()
+            .or(enterprise.audit_anchor_token_file.as_deref());
+        let anchor_ca_der = args
+            .audit_anchor_ca_der
+            .as_deref()
+            .or(enterprise.audit_anchor_ca_der.as_deref());
+        let sink = nexus_ephemera::audit_anchor::build_checkpoint_sink(
+            &enterprise.checkpoint_path,
+            anchor_endpoint,
+            anchor_token_file,
+            anchor_ca_der,
+            config.timeout,
+        )?;
         let mut http = HttpPayloadTransport::new(config.timeout)?;
         if let Some(ca) = &enterprise.provider_ca_der {
             http = http.with_ca_der(&nexus_ephemera_ipc_os::read_private_file(ca, 65536)?)?;
         }
-        let transport = match (&enterprise.github_policy, &enterprise.github_token_file) {
-            (Some(policy_path), Some(token_path)) => {
+        let transport = match (
+            &enterprise.github_policy,
+            &enterprise.github_token_file,
+            &enterprise.webhook_policy,
+            &enterprise.webhook_token_file,
+        ) {
+            (Some(policy_path), Some(token_path), None, None) => {
                 let policy = nexus_ephemera::adapters::github::GithubIssuePolicy::load(
                     &nexus_ephemera_ipc_os::read_private_file(policy_path, 65536)?,
                 )?;
@@ -214,10 +259,34 @@ fn run() -> Result<(), IpcError> {
                     )?,
                 )
             }
-            (None, None) => DaemonTransport::Http(http),
-            _ => {
+            (None, None, Some(policy_path), Some(token_path)) => {
+                let policy = nexus_ephemera::adapters::webhook_sandbox::WebhookSandboxPolicy::load(
+                    &nexus_ephemera_ipc_os::read_private_file(policy_path, 65536)?,
+                )?;
+                let mut token = Zeroizing::new(nexus_ephemera_ipc_os::read_private_file(
+                    token_path,
+                    nexus_ephemera::adapters::webhook_sandbox::WEBHOOK_TOKEN_MAX_BYTES,
+                )?);
+                DaemonTransport::WebhookSandbox(
+                    nexus_ephemera::adapters::webhook_sandbox::WebhookSandboxTransport::new(
+                        http, policy, &mut token,
+                    )?,
+                )
+            }
+            (None, None, None, None) => DaemonTransport::Http(http),
+            (Some(_), Some(_), Some(_), Some(_)) => {
+                return Err(IpcError::Protocol(
+                    "configure only one native provider adapter per daemon",
+                ));
+            }
+            (Some(_), None, _, _) | (None, Some(_), _, _) => {
                 return Err(IpcError::Protocol(
                     "both GitHub policy and token file are required",
+                ));
+            }
+            (_, _, Some(_), None) | (_, _, None, Some(_)) => {
+                return Err(IpcError::Protocol(
+                    "both webhook policy and token file are required",
                 ));
             }
         };
@@ -235,7 +304,12 @@ fn run() -> Result<(), IpcError> {
                 "package execution requires enterprise configuration",
             ));
         }
-        if args.provision_store || args.issue_token.is_some() {
+        if args.provision_store
+            || args.issue_token.is_some()
+            || args.audit_anchor_endpoint.is_some()
+            || args.audit_anchor_token_file.is_some()
+            || args.audit_anchor_ca_der.is_some()
+        {
             return Err(IpcError::Protocol("enterprise configuration is required"));
         }
         runtime.block_on(BrokerDaemon::bind(
@@ -499,6 +573,9 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<LaunchArgs, IpcE
     let mut init_package = false;
     let mut provision_store = false;
     let mut issue_token = None;
+    let mut audit_anchor_endpoint = None;
+    let mut audit_anchor_token_file = None;
+    let mut audit_anchor_ca_der = None;
     let mut reference_mode = false;
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -517,6 +594,21 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<LaunchArgs, IpcE
             "--check" => check_package = true,
             "--init-package" => init_package = true,
             "--provision-store" => provision_store = true,
+            "--audit-anchor-endpoint" => {
+                audit_anchor_endpoint = Some(required(&mut args, "--audit-anchor-endpoint")?);
+            }
+            "--audit-anchor-token-file" => {
+                audit_anchor_token_file = Some(std::path::PathBuf::from(required(
+                    &mut args,
+                    "--audit-anchor-token-file",
+                )?));
+            }
+            "--audit-anchor-ca-der" => {
+                audit_anchor_ca_der = Some(std::path::PathBuf::from(required(
+                    &mut args,
+                    "--audit-anchor-ca-der",
+                )?));
+            }
             "--issue-tenant-token" => {
                 let account = required(&mut args, "--issue-tenant-token")?;
                 let role = required(&mut args, "--issue-tenant-token")?;
@@ -557,7 +649,7 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<LaunchArgs, IpcE
             "--single-use" => single_use = true,
             "--help" => {
                 println!(
-                    "nexus-daemon --listen PATH --allow ENDPOINT [--allow ENDPOINT] [--max-payload N] [--timeout-ms N] [--idempotency-ttl-ms N] [--single-use] [--max-connections N] [--enterprise-config PATH | --reference-mode] [--provision-store] [--issue-tenant-token ACCOUNT ROLE TTL_MS] [--package DIR] [--init-package] [--seal] [--check]\nkey is read from stdin; Ctrl-C requests verified cleanup; enterprise mode requires a durable Redis namespace and bound payload requests; --package validates config.toml, .env, and the pilot policy before the broker starts"
+                    "nexus-daemon --listen PATH --allow ENDPOINT [--allow ENDPOINT] [--max-payload N] [--timeout-ms N] [--idempotency-ttl-ms N] [--single-use] [--max-connections N] [--enterprise-config PATH | --reference-mode] [--provision-store] [--issue-tenant-token ACCOUNT ROLE TTL_MS] [--audit-anchor-endpoint URL] [--audit-anchor-token-file PATH] [--audit-anchor-ca-der PATH] [--package DIR] [--init-package] [--seal] [--check]\nkey is read from stdin; Ctrl-C requests verified cleanup; enterprise mode requires a durable Redis namespace and bound payload requests; --package validates config.toml, .env, and the pilot policy before the broker starts"
                 );
                 std::process::exit(0);
             }
@@ -583,6 +675,9 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<LaunchArgs, IpcE
         init_package,
         provision_store,
         issue_token,
+        audit_anchor_endpoint,
+        audit_anchor_token_file,
+        audit_anchor_ca_der,
     })
 }
 

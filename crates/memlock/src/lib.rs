@@ -10,6 +10,7 @@
 //! uzayından çıkarır. Kısmi kilit açma karantinaya alır.
 
 #![allow(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 
 use std::sync::OnceLock;
 use zeroize::Zeroize;
